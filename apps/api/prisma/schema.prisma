@@ -1,0 +1,275 @@
+// Modelo de datos inicial de AresVision.
+// Regla clave: el stock de lunas nunca se edita a mano; solo cambia mediante
+// registros en MovimientoInventario (kardex), dentro de una transacción.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  ADMINISTRADOR
+  OPTOMETRISTA
+  VENDEDOR
+  TECNICO
+}
+
+enum TipoVision {
+  MONOFOCAL
+  BIFOCAL
+  PROGRESIVO
+  OCUPACIONAL
+}
+
+enum TipoMovimiento {
+  INGRESO
+  VENTA
+  MERMA
+  AJUSTE
+  DEVOLUCION
+}
+
+enum EstadoOrden {
+  REGISTRADA
+  EN_LABORATORIO
+  EN_MONTAJE
+  CONTROL_CALIDAD
+  LISTA
+  ENTREGADA
+}
+
+enum EstadoVenta {
+  COTIZACION
+  PENDIENTE_PAGO
+  PAGADA
+  ANULADA
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+  YAPE
+  PLIN
+}
+
+enum TipoProveedor {
+  LABORATORIO
+  DISTRIBUIDOR
+}
+
+model Sede {
+  id        String     @id @default(uuid())
+  nombre    String
+  direccion String?
+  usuarios  Usuario[]
+  variantes LunaVariante[]
+  cajas     Caja[]
+}
+
+model Usuario {
+  id           String    @id @default(uuid())
+  nombre       String
+  email        String    @unique
+  passwordHash String
+  rol          Rol
+  activo       Boolean   @default(true)
+  sedeId       String
+  sede         Sede      @relation(fields: [sedeId], references: [id])
+  creadoEn     DateTime  @default(now())
+  consultas    Consulta[]
+  ventas       Venta[]
+  movimientos  MovimientoInventario[]
+}
+
+model Paciente {
+  id                 String    @id @default(uuid())
+  dni                String    @unique
+  nombres            String
+  apellidos          String
+  fechaNacimiento    DateTime? @db.Date
+  telefono           String?
+  email              String?
+  direccion          String?
+  ocupacion          String?
+  antecedentes       Json?
+  consentimientoDatos Boolean  @default(false) // Ley 29733
+  apoderadoId        String?
+  apoderado          Paciente?  @relation("Apoderado", fields: [apoderadoId], references: [id])
+  menores            Paciente[] @relation("Apoderado")
+  creadoEn           DateTime  @default(now())
+  consultas          Consulta[]
+  recetas            Receta[]
+  ventas             Venta[]
+
+  @@index([apellidos, nombres])
+  @@index([telefono])
+}
+
+model Consulta {
+  id             String   @id @default(uuid())
+  pacienteId     String
+  paciente       Paciente @relation(fields: [pacienteId], references: [id])
+  optometristaId String
+  optometrista   Usuario  @relation(fields: [optometristaId], references: [id])
+  fecha          DateTime @default(now())
+  motivo         String
+  agudezaVisual  Json?
+  diagnostico    String?
+  receta         Receta?
+}
+
+model Receta {
+  id         String     @id @default(uuid())
+  pacienteId String
+  paciente   Paciente   @relation(fields: [pacienteId], references: [id])
+  consultaId String?    @unique
+  consulta   Consulta?  @relation(fields: [consultaId], references: [id])
+  externa    Boolean    @default(false)
+  odEsfera   Decimal    @db.Decimal(5, 2)
+  odCilindro Decimal    @db.Decimal(5, 2)
+  odEje      Int?
+  oiEsfera   Decimal    @db.Decimal(5, 2)
+  oiCilindro Decimal    @db.Decimal(5, 2)
+  oiEje      Int?
+  adicion    Decimal?   @db.Decimal(4, 2)
+  prisma     Json?
+  dipLejos   Decimal?   @db.Decimal(4, 1)
+  dipCerca   Decimal?   @db.Decimal(4, 1)
+  alturaMontaje Decimal? @db.Decimal(4, 1)
+  tipoVision TipoVision
+  vence      DateTime?  @db.Date
+  creadaEn   DateTime   @default(now())
+  ordenes    OrdenTrabajo[]
+}
+
+model CalidadLuna {
+  id          String  @id @default(uuid())
+  nombre      String  @unique // resina antireflex, blue protect, fotomatic blue
+  material    String?
+  indice      Decimal? @db.Decimal(4, 2)
+  tratamientos String[]
+  activa      Boolean @default(true)
+  variantes   LunaVariante[]
+}
+
+/// Cada combinación calidad × tipo × esfera × cilindro es un producto de stock propio.
+model LunaVariante {
+  id            String      @id @default(uuid())
+  calidadId     String
+  calidad       CalidadLuna @relation(fields: [calidadId], references: [id])
+  sedeId        String
+  sede          Sede        @relation(fields: [sedeId], references: [id])
+  tipoVision    TipoVision
+  esfera        Decimal     @db.Decimal(5, 2)
+  cilindro      Decimal     @db.Decimal(5, 2)
+  stockActual   Int         @default(0)
+  stockMinimo   Int         @default(0)
+  costoPromedio Decimal     @default(0) @db.Decimal(10, 2)
+  precioVenta   Decimal     @db.Decimal(10, 2)
+  movimientos   MovimientoInventario[]
+
+  @@unique([sedeId, calidadId, tipoVision, esfera, cilindro])
+}
+
+model MovimientoInventario {
+  id             String         @id @default(uuid())
+  lunaVarianteId String?
+  lunaVariante   LunaVariante?  @relation(fields: [lunaVarianteId], references: [id])
+  monturaId      String?
+  montura        Montura?       @relation(fields: [monturaId], references: [id])
+  tipo           TipoMovimiento
+  cantidad       Int            // positivo entra, negativo sale
+  costoUnitario  Decimal?       @db.Decimal(10, 2)
+  saldo          Int
+  motivo         String?
+  documento      String?
+  usuarioId      String
+  usuario        Usuario        @relation(fields: [usuarioId], references: [id])
+  fecha          DateTime       @default(now())
+
+  @@index([lunaVarianteId, fecha])
+  @@index([monturaId, fecha])
+}
+
+model Montura {
+  id           String  @id @default(uuid())
+  marca        String
+  modelo       String
+  color        String?
+  material     String?
+  talla        String?
+  codigoBarras String? @unique
+  stock        Int     @default(0)
+  costo        Decimal @db.Decimal(10, 2)
+  precio       Decimal @db.Decimal(10, 2)
+  movimientos  MovimientoInventario[]
+}
+
+model Venta {
+  id          String      @id @default(uuid())
+  pacienteId  String?
+  paciente    Paciente?   @relation(fields: [pacienteId], references: [id])
+  vendedorId  String
+  vendedor    Usuario     @relation(fields: [vendedorId], references: [id])
+  fecha       DateTime    @default(now())
+  total       Decimal     @db.Decimal(10, 2)
+  descuento   Decimal     @default(0) @db.Decimal(10, 2)
+  pagado      Decimal     @default(0) @db.Decimal(10, 2)
+  saldo       Decimal     @default(0) @db.Decimal(10, 2)
+  estado      EstadoVenta @default(COTIZACION)
+  comprobante String?     // serie-número de boleta/factura SUNAT
+  detalles    Json
+  pagos       Pago[]
+  ordenes     OrdenTrabajo[]
+}
+
+model Caja {
+  id        String    @id @default(uuid())
+  sedeId    String
+  sede      Sede      @relation(fields: [sedeId], references: [id])
+  abiertaEn DateTime  @default(now())
+  cerradaEn DateTime?
+  montoInicial Decimal @db.Decimal(10, 2)
+  montoArqueo  Decimal? @db.Decimal(10, 2)
+  pagos     Pago[]
+}
+
+model Pago {
+  id      String     @id @default(uuid())
+  ventaId String
+  venta   Venta      @relation(fields: [ventaId], references: [id])
+  cajaId  String
+  caja    Caja       @relation(fields: [cajaId], references: [id])
+  metodo  MetodoPago
+  monto   Decimal    @db.Decimal(10, 2)
+  fecha   DateTime   @default(now())
+}
+
+model Proveedor {
+  id          String        @id @default(uuid())
+  ruc         String        @unique
+  razonSocial String
+  tipo        TipoProveedor
+  contacto    String?
+  ordenes     OrdenTrabajo[]
+}
+
+model OrdenTrabajo {
+  id              String      @id @default(uuid())
+  codigo          String      @unique // para consulta pública del estado
+  ventaId         String
+  venta           Venta       @relation(fields: [ventaId], references: [id])
+  recetaId        String
+  receta          Receta      @relation(fields: [recetaId], references: [id])
+  laboratorioId   String?
+  laboratorio     Proveedor?  @relation(fields: [laboratorioId], references: [id])
+  estado          EstadoOrden @default(REGISTRADA)
+  fechaPrometida  DateTime
+  fechaEntrega    DateTime?
+  observaciones   String?
+}

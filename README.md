@@ -1,0 +1,55 @@
+# AresVision
+
+Sistema de gestión para la óptica AresVision (Perú): pacientes e historial clínico, recetas, inventario de lunas por medida y calidad, monturas, ventas y caja, órdenes de trabajo, facturación electrónica SUNAT y web pública.
+
+## Visión
+
+Ser la plataforma con la que AresVision atiende, vende y controla todo desde un solo lugar: cada paciente con su historia visual completa, cada luna contada por medida y calidad, y cada trabajo rastreado desde la receta hasta la entrega.
+
+### Objetivos
+
+- Stock de lunas exacto: diferencia menor al 2 % entre sistema e inventario físico en cada conteo mensual.
+- Historial clínico 100 % digital, con cada receta consultable en menos de 10 segundos.
+- Estado de cada orden de trabajo visible en todo momento, con aviso al paciente cuando está lista.
+- Caja cuadrada al cierre diario, con adelantos y saldos pendientes a la vista.
+- Reporte mensual de unidades, costo y margen por calidad de luna.
+- Recordatorio automático de control visual a los 12 meses de la última receta.
+
+## Roadmap
+
+| Fase | Contenido | Pasa a la siguiente cuando |
+|---|---|---|
+| 0. Fundaciones | Usuarios, roles, auditoría, base de datos, CI y Docker | Se puede iniciar sesión y desplegar |
+| 1. MVP | Pacientes y recetas, inventario de lunas, monturas, ventas y caja, órdenes de trabajo | La óptica opera un día completo solo con el sistema |
+| 2. Gestión | Facturación electrónica SUNAT, compras y proveedores, reportes y tablero | Comprobantes emitidos y caja cuadrada un mes |
+| 3. Clientes | Citas, recordatorios por WhatsApp o correo, web pública | Pacientes reservan y consultan su pedido en línea |
+| 4. Crecimiento | Varias sedes con stock independiente, mejoras según uso | — |
+
+La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-de-trabajo.md) y los 48 requerimientos funcionales y 15 no funcionales en [docs/requerimientos.md](docs/requerimientos.md).
+
+## Estructura
+
+```
+apps/
+  web/   Next.js 16 + Tailwind: sistema interno (y luego la web pública)
+  api/   NestJS 12 + Prisma 7: API REST
+    prisma/schema.prisma   Modelo de datos inicial
+docs/    Requerimientos y plan de trabajo
+```
+
+Regla del inventario: cada combinación calidad × tipo de visión × esfera × cilindro es una fila de `LunaVariante`, y su stock solo cambia mediante movimientos del kardex (`MovimientoInventario`) dentro de una transacción.
+
+## Cómo levantarlo
+
+Requisitos: Node.js 22+, pnpm 10 y Docker.
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+pnpm db:up          # PostgreSQL en localhost:5432
+pnpm db:migrate     # crea las tablas
+pnpm dev            # web en http://localhost:3000, API en http://localhost:4000/api/health
+```
+
+Otros comandos: `pnpm build`, `pnpm test`, `pnpm lint`.
