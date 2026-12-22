@@ -19,3 +19,18 @@ export function unAnioDespues(iso: string) {
   const resto = iso.slice(4) === '-02-29' ? '-02-28' : iso.slice(4);
   return `${anio}${resto}`;
 }
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+/** El día en Lima de un instante. */
+export const diaEnLima = (instante: Date) => dia.format(instante);
+
+/** El instante en que son `minutos` desde la medianoche de Lima de ese día. */
+export const instanteEnLima = (iso: string, minutos = 0) =>
+  new Date(Date.parse(`${iso}T00:00:00-05:00`) + minutos * 60_000);
+
+export const sumarDias = (iso: string, dias: number) =>
+  deFecha(new Date(aFecha(iso).getTime() + dias * DIA_MS));
+
+/** 0 domingo … 6 sábado. */
+export const diaDeSemana = (iso: string) => aFecha(iso).getUTCDay();

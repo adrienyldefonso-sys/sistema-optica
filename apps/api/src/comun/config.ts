@@ -6,6 +6,8 @@ const esquema = z.object({
   JWT_SECRET: z.string().min(32, 'Debe tener al menos 32 caracteres'),
   PORT: z.coerce.number().int().default(4000),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  /** Único modo disponible: arma los recordatorios sin enviar nada. */
+  RECORDATORIOS_MODO: z.enum(['prueba']).default('prueba'),
   NODE_ENV: z.string().default('development'),
 });
 

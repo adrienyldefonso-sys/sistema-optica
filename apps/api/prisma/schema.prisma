@@ -118,6 +118,7 @@ model Sede {
   variantes LunaVariante[]
   conteos   ConteoInventario[]
   cajas     Caja[]
+  citas     Cita[]
 }
 
 model Usuario {
@@ -143,6 +144,9 @@ model Usuario {
   auditorias          Auditoria[]
   conteosCreados      ConteoInventario[]     @relation("ConteoCreado")
   conteosCerrados     ConteoInventario[]     @relation("ConteoCerrado")
+  citas               Cita[]
+  horarios            HorarioAtencion[]
+  bloqueos            BloqueoAgenda[]
 }
 
 /// Refresh tokens emitidos (solo su hash SHA-256). Cada uno se usa una vez.
@@ -210,6 +214,8 @@ model Paciente {
   recetas          Receta[]
   archivos         Archivo[]
   ventas           Venta[]
+  citas            Cita[]
+  recordatorios    Recordatorio[]
 
   @@unique([tipoDocumento, numeroDocumento])
   @@index([apellidos, nombres])
@@ -463,4 +469,127 @@ model OrdenTrabajo {
   fechaPrometida DateTime
   fechaEntrega   DateTime?
   observaciones  String?
+}
+
+enum EstadoCita {
+  SOLICITADA // pedida desde la web: la óptica debe confirmarla
+  CONFIRMADA
+  ATENDIDA
+  NO_ASISTIO
+  CANCELADA
+}
+
+enum OrigenCita {
+  OPTICA
+  WEB
+}
+
+enum TipoRecordatorio {
+  CITA
+  TRABAJO_LISTO
+  CONTROL_ANUAL
+}
+
+enum CanalRecordatorio {
+  WHATSAPP
+  CORREO
+}
+
+enum EstadoRecordatorio {
+  PENDIENTE
+  SIMULADO // modo de prueba: se armó, pero no salió ningún mensaje
+  ENVIADO
+  FALLIDO
+}
+
+/// Un optometrista no puede tener dos citas activas a la misma hora: lo cuida
+/// AgendaService, la única que escribe aquí.
+model Cita {
+  id               String     @id @default(uuid())
+  sedeId           String
+  sede             Sede       @relation(fields: [sedeId], references: [id])
+  optometristaId   String
+  optometrista     Usuario    @relation(fields: [optometristaId], references: [id])
+  /// null: quien reservó aún no está enlazado a una ficha.
+  pacienteId       String?
+  paciente         Paciente?  @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  nombre           String
+  telefono         String
+  email            String?
+  inicio           DateTime
+  fin              DateTime
+  motivo           String?
+  notas            String?
+  estado           EstadoCita @default(CONFIRMADA)
+  origen           OrigenCita @default(OPTICA)
+  /// Cuándo aceptó el uso de sus datos al reservar en la web (Ley 29733).
+  consentimientoEn DateTime?
+  creadaEn         DateTime   @default(now())
+
+  @@index([optometristaId, inicio])
+  @@index([inicio])
+  @@index([pacienteId, inicio])
+  @@index([telefono, inicio])
+}
+
+/// Tramo semanal en que un optometrista recibe reservas. Horas en minutos desde
+/// la medianoche de Lima.
+model HorarioAtencion {
+  id             String  @id @default(uuid())
+  optometristaId String
+  optometrista   Usuario @relation(fields: [optometristaId], references: [id])
+  diaSemana      Int // 0 domingo … 6 sábado
+  desde          Int
+  hasta          Int
+
+  @@index([optometristaId])
+}
+
+/// Días en que un optometrista no atiende: vacaciones, feriados. Ambos incluidos.
+model BloqueoAgenda {
+  id             String   @id @default(uuid())
+  optometristaId String
+  optometrista   Usuario  @relation(fields: [optometristaId], references: [id])
+  desde          DateTime @db.Date
+  hasta          DateTime @db.Date
+  motivo         String?
+
+  @@index([optometristaId, hasta])
+}
+
+/// Mensajes a pacientes. `clave` identifica el motivo (la cita, la orden, la
+/// receta): así cada aviso se genera una sola vez.
+model Recordatorio {
+  id         String             @id @default(uuid())
+  clave      String             @unique
+  tipo       TipoRecordatorio
+  canal      CanalRecordatorio
+  destino    String
+  nombre     String
+  mensaje    String
+  pacienteId String?
+  paciente   Paciente?          @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  estado     EstadoRecordatorio @default(PENDIENTE)
+  error      String?
+  creadoEn   DateTime           @default(now())
+  enviadoEn  DateTime?
+
+  @@index([estado, creadoEn])
+  @@index([creadoEn])
+}
+
+/// Datos que muestra la web pública. Una sola fila; lo que está en null no se publica.
+model ConfiguracionWeb {
+  id             String  @id @default("web")
+  telefono       String?
+  whatsapp       String?
+  email          String?
+  horario        String?
+  facebook       String?
+  instagram      String?
+  tiktok         String?
+  mapa           String?
+  reservas       Boolean @default(true)
+  duracionCita   Int     @default(30) // minutos
+  mostrarPrecios Boolean @default(false)
 }
