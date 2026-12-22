@@ -64,8 +64,15 @@ export class WebService {
         select: { id: true, nombre: true, material: true, tratamientos: true },
         orderBy: { nombre: 'asc' },
       }),
-      this.prisma.montura.findMany({
-        where: { stock: { gt: 0 } },
+      this.prisma.articulo.findMany({
+        where: {
+          tipo: 'MONTURA',
+          activo: true,
+          stock: { gt: 0 },
+          sede: { activa: true },
+        },
+        // La misma montura en dos sedes se muestra una vez.
+        distinct: ['marca', 'modelo', 'color', 'talla'],
         select: {
           id: true,
           marca: true,
@@ -91,7 +98,7 @@ export class WebService {
   /** Estado de un pedido para quien tiene su código; nada que diga de quién es. */
   async pedido(codigo: string) {
     const orden = await this.prisma.ordenTrabajo.findFirst({
-      where: { codigo, venta: { estado: { not: 'ANULADA' } } },
+      where: { codigo, estado: { not: 'ANULADA' } },
       select: {
         codigo: true,
         estado: true,

@@ -40,8 +40,11 @@ export const configuracionSchema = z.object({
 });
 export type ConfiguracionDto = z.output<typeof configuracionSchema>;
 
+/** `AV-XXXX-XXXX`; se acepta en minúsculas y sin guiones ni espacios. */
 export const codigoSchema = z
   .string()
-  .trim()
-  .toUpperCase()
-  .regex(/^[A-Z0-9-]{4,30}$/, 'Revisa el código: son letras y números.');
+  .transform((v) => v.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+  .refine((v) => /^AV[A-Z0-9]{8}$/.test(v), {
+    message: 'El código tiene la forma AV-XXXX-XXXX.',
+  })
+  .transform((v) => `AV-${v.slice(2, 6)}-${v.slice(6)}`);
