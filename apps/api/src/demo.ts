@@ -132,8 +132,8 @@ async function cargar(url: string, email: string, password: string) {
   for (const [i, { id: calidadId }] of calidades.entries()) {
     const costoUnitario = 14 + i * 8;
     const lineas = [];
-    for (let esfera = -4; esfera <= 3; esfera += 0.5) {
-      for (let cilindro = -2; cilindro <= 0; cilindro += 0.5) {
+    for (let esfera = -4; esfera <= 3; esfera += 0.25) {
+      for (let cilindro = -2; cilindro <= 0; cilindro += 0.25) {
         const cantidad = 6 - Math.round(Math.abs(esfera) + Math.abs(cilindro));
         if (cantidad > 0) {
           lineas.push({ esfera, cilindro, cantidad, costoUnitario });
@@ -419,7 +419,7 @@ async function cargar(url: string, email: string, password: string) {
     concepto: 'Movilidad al laboratorio',
   });
 
-  // Compras, web y facturación -- ------------------------------------------
+  // Compras, web y facturación --------------------------------------------------
   const compra = await admin('POST', '/compras', {
     proveedorId: lunasProveedor.id,
     fechaEsperada: masDias(3),
