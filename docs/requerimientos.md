@@ -119,13 +119,11 @@ Una luna en inventario se identifica por calidad, tipo de visión, esfera, cilin
 | Blue protect | Resina con filtro de luz azul y antirreflejo | Precio intermedio; medir crecimiento |
 | Fotomatic blue | Fotocromática con filtro azul | Mayor costo y margen; riesgo de stock inmovilizado |
 
-**Lunas de stock y de laboratorio.** Las medidas frecuentes (por ejemplo esfera -4.00 a +4.00 y cilindro hasta -2.00, en pasos de 0.25) se compran terminadas. Las medidas altas, bifocales y progresivos se piden al laboratorio. El sistema descuenta stock cuando existe o genera un pedido al laboratorio cuando no.
+**Lunas de stock y de laboratorio.** Las medidas frecuentes, en pasos de 0.25 y con todas las combinaciones de esfera y cilindro, se compran terminadas: esfera -5.50 a +5.50, con cilindro hasta -6.00 en blue protect y hasta -4.00 en fotomatic blue y resina antireflex. El stock se cuenta por unidad. Las medidas altas, bifocales y progresivos se piden al laboratorio. El sistema descuenta stock cuando existe o genera un pedido al laboratorio cuando no.
 
 **Flujo operativo:** registro o búsqueda del paciente → examen y receta (OD/OI) → cotización de montura y lunas → adelanto y orden de trabajo → lunas del stock o del laboratorio → biselado, montaje y control de calidad → aviso al paciente, cobro del saldo y entrega.
 
 ## Preguntas abiertas
 
-- Rangos de esfera y cilindro que se manejan en stock por cada calidad. Se configuran en Inventario → Calidades; mientras tanto, esfera -4.00 a +4.00 y cilindro hasta -2.00.
-- Confirmar que el stock de lunas se cuenta por unidad, como quedó en el sistema, y no por par.
 - Proveedor OSE/PSE para la facturación electrónica SUNAT.
 - Validar la problemática con optometrista, vendedor y administrador.
