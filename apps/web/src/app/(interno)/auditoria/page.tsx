@@ -1,12 +1,11 @@
-import Link from "next/link";
-import { Boton, Campo, claseBoton, Seleccion, Tabla, Titulo } from "@/componentes/ui";
+import { Paginacion } from "@/componentes/paginacion";
+import { Boton, Campo, Seleccion, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
-import { fechaHora } from "@/lib/fechas";
+import { fechaHora, ponerRango } from "@/lib/fechas";
 import { ACCIONES_AUDITORIA, type RegistroAuditoria, type Usuario } from "@/lib/tipos";
 import { exigirPermiso } from "@/lib/usuario";
 
 const FILTROS = ["usuarioId", "accion", "desde", "hasta"] as const;
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Auditoria({ searchParams }: PageProps<"/auditoria">) {
   const parametros = await searchParams;
@@ -23,14 +22,7 @@ export default async function Auditoria({ searchParams }: PageProps<"/auditoria"
   const consulta = new URLSearchParams({ pagina: String(pagina) });
   if (filtros.usuarioId) consulta.set("usuarioId", filtros.usuarioId);
   if (filtros.accion) consulta.set("accion", filtros.accion);
-  if (filtros.desde && FECHA.test(filtros.desde)) {
-    consulta.set("desde", medianocheLima(filtros.desde).toISOString());
-  }
-  if (filtros.hasta && FECHA.test(filtros.hasta)) {
-    // Incluye el día completo: hasta el comienzo del siguiente.
-    const fin = medianocheLima(filtros.hasta).getTime() + 24 * 60 * 60 * 1000;
-    consulta.set("hasta", new Date(fin).toISOString());
-  }
+  ponerRango(consulta, filtros.desde, filtros.hasta);
 
   const [{ registros, total, paginas }, usuarios] = await Promise.all([
     api<{ registros: RegistroAuditoria[]; total: number; paginas: number }>(
@@ -90,27 +82,10 @@ export default async function Auditoria({ searchParams }: PageProps<"/auditoria"
         </Tabla>
       )}
 
-      <nav aria-label="Páginas" className="mt-4 flex items-center gap-4">
-        {pagina > 1 && (
-          <Link href={irA(pagina - 1)} className={claseBoton("secundario")}>
-            Más recientes
-          </Link>
-        )}
-        <span className="text-sm text-tenue">
-          Página {pagina} de {paginas}, {total} registros
-        </span>
-        {pagina < paginas && (
-          <Link href={irA(pagina + 1)} className={claseBoton("secundario")}>
-            Más antiguos
-          </Link>
-        )}
-      </nav>
+      <Paginacion pagina={pagina} paginas={paginas} total={total} irA={irA} />
     </>
   );
 }
-
-/** Perú no cambia de hora: siempre es UTC-5. */
-const medianocheLima = (dia: string) => new Date(`${dia}T00:00:00-05:00`);
 
 function quien({ usuario, accion }: RegistroAuditoria) {
   if (usuario) return usuario.nombre;

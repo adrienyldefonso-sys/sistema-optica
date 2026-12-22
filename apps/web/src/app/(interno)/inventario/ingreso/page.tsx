@@ -1,0 +1,30 @@
+import { Titulo } from "@/componentes/ui";
+import { api } from "@/lib/api";
+import { ejes, type Proveedor } from "@/lib/lunas";
+import { exigirPermiso } from "@/lib/usuario";
+import { registrarIngreso } from "../acciones";
+import { leerSeleccion, SelectorLuna, SinCalidades } from "../seleccion";
+import { FormularioIngreso } from "./formulario-ingreso";
+
+export default async function Ingreso({ searchParams }: PageProps<"/inventario/ingreso">) {
+  const parametros = await searchParams;
+  await exigirPermiso("inventario", "gestionar");
+  const [{ calidades, calidad, tipoVision }, proveedores] = await Promise.all([
+    leerSeleccion(parametros, { soloActivas: true }),
+    api<Proveedor[]>("/proveedores"),
+  ]);
+  if (!calidad) return <SinCalidades />;
+  return (
+    <>
+      <Titulo>Registrar ingreso de lunas</Titulo>
+      <SelectorLuna calidades={calidades} calidadId={calidad.id} tipoVision={tipoVision} />
+      <FormularioIngreso
+        key={`${calidad.id}-${tipoVision}`}
+        accion={registrarIngreso.bind(null, { calidadId: calidad.id, tipoVision })}
+        proveedores={proveedores}
+        nombre={calidad.nombre}
+        {...ejes(calidad, [])}
+      />
+    </>
+  );
+}
