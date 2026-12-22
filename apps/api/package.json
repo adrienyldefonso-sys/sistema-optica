@@ -23,6 +23,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "db:seed": "nest build && node dist/seed.js",
+    "db:demo": "nest build && node dist/demo.js",
     "prisma:deploy": "prisma migrate deploy"
   },
   "dependencies": {
