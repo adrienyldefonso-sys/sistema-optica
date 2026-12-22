@@ -87,6 +87,7 @@ enum EstadoOrden {
   CONTROL_CALIDAD
   LISTA
   ENTREGADA
+  ANULADA // se anuló su venta
 }
 
 enum EstadoVenta {
@@ -104,6 +105,38 @@ enum MetodoPago {
   PLIN
 }
 
+enum TipoArticulo {
+  MONTURA
+  ACCESORIO
+  LENTE_CONTACTO
+}
+
+enum TipoLinea {
+  LUNA
+  ARTICULO
+  SERVICIO
+}
+
+enum Ojo {
+  OD
+  OI
+}
+
+enum OrigenLuna {
+  STOCK
+  LABORATORIO
+}
+
+enum TipoDevolucion {
+  DEVOLUCION // el cliente devuelve y se le reconoce el importe
+  GARANTIA // se repone sin costo
+}
+
+enum TipoMovimientoCaja {
+  INGRESO
+  EGRESO
+}
+
 enum TipoProveedor {
   LABORATORIO
   DISTRIBUIDOR
@@ -118,6 +151,8 @@ model Sede {
   variantes LunaVariante[]
   conteos   ConteoInventario[]
   cajas     Caja[]
+  articulos Articulo[]
+  ventas    Venta[]
 }
 
 model Usuario {
@@ -143,6 +178,12 @@ model Usuario {
   auditorias          Auditoria[]
   conteosCreados      ConteoInventario[]     @relation("ConteoCreado")
   conteosCerrados     ConteoInventario[]     @relation("ConteoCerrado")
+  pagos               Pago[]
+  devoluciones        Devolucion[]
+  cajasAbiertas       Caja[]                 @relation("CajaAbierta")
+  cajasCerradas       Caja[]                 @relation("CajaCerrada")
+  movimientosCaja     MovimientoCaja[]
+  eventosOrden        OrdenEvento[]
 }
 
 /// Refresh tokens emitidos (solo su hash SHA-256). Cada uno se usa una vez.
@@ -268,6 +309,7 @@ model Receta {
   alturaMontaje       Decimal?       @db.Decimal(4, 1)
   observaciones       String?
   creadaEn            DateTime       @default(now())
+  ventas              Venta[]
   ordenes             OrdenTrabajo[]
 
   @@index([pacienteId, fecha])
@@ -305,6 +347,23 @@ model CalidadLuna {
   activa       Boolean            @default(true)
   variantes    LunaVariante[]
   conteos      ConteoInventario[]
+  precios      PrecioLuna[]
+  lineas       VentaLinea[]
+}
+
+/// Lista de precios de las lunas, por unidad y con IGV. Una medida toma el
+/// menor precio de los tramos que la cubren; sin tramo, lo escribe el vendedor.
+model PrecioLuna {
+  id            String      @id @default(uuid())
+  calidadId     String
+  calidad       CalidadLuna @relation(fields: [calidadId], references: [id])
+  tipoVision    TipoVision
+  /// Graduación máxima del tramo, sin signo: 4 cubre de -4.00 a +4.00.
+  esferaHasta   Decimal     @db.Decimal(5, 2)
+  cilindroHasta Decimal     @db.Decimal(5, 2)
+  precio        Decimal     @db.Decimal(10, 2)
+
+  @@unique([calidadId, tipoVision, esferaHasta, cilindroHasta])
 }
 
 /// Cada combinación calidad × tipo × esfera × cilindro es un producto de stock propio.
@@ -322,7 +381,6 @@ model LunaVariante {
   stockActual   Int                    @default(0)
   stockMinimo   Int                    @default(0)
   costoPromedio Decimal                @default(0) @db.Decimal(12, 4)
-  precioVenta   Decimal?               @db.Decimal(10, 2) // null: sin precio definido
   movimientos   MovimientoInventario[]
 
   @@unique([sedeId, calidadId, tipoVision, esfera, cilindro])
@@ -334,8 +392,10 @@ model MovimientoInventario {
   numero         Int            @unique @default(autoincrement()) // orden del kardex
   lunaVarianteId String?
   lunaVariante   LunaVariante?  @relation(fields: [lunaVarianteId], references: [id], onDelete: Restrict)
-  monturaId      String?
-  montura        Montura?       @relation(fields: [monturaId], references: [id], onDelete: Restrict)
+  articuloId     String?
+  articulo       Articulo?      @relation(fields: [articuloId], references: [id], onDelete: Restrict)
+  loteId         String? // solo artículos que se controlan por lote
+  lote           Lote?          @relation(fields: [loteId], references: [id], onDelete: Restrict)
   tipo           TipoMovimiento
   cantidad       Int // positivo entra, negativo sale
   costoUnitario  Decimal?       @db.Decimal(12, 4)
@@ -349,7 +409,8 @@ model MovimientoInventario {
   fecha          DateTime       @default(now())
 
   @@index([lunaVarianteId, numero])
-  @@index([monturaId, numero])
+  @@index([articuloId, numero])
+  @@index([loteId])
   @@index([fecha])
 }
 
@@ -386,58 +447,221 @@ model ConteoLinea {
   @@unique([conteoId, esfera, cilindro])
 }
 
-model Montura {
-  id           String                 @id @default(uuid())
-  marca        String
-  modelo       String
-  color        String?
-  material     String?
-  talla        String?
-  codigoBarras String?                @unique
-  stock        Int                    @default(0)
-  costo        Decimal                @db.Decimal(10, 2)
-  precio       Decimal                @db.Decimal(10, 2)
-  movimientos  MovimientoInventario[]
+/// Monturas, accesorios y lentes de contacto. `stock` y `costoPromedio` solo los
+/// cambia KardexService. El precio incluye IGV.
+model Articulo {
+  id            String                 @id @default(uuid())
+  numero        Int                    @unique @default(autoincrement()) // da el código interno
+  sedeId        String
+  sede          Sede                   @relation(fields: [sedeId], references: [id])
+  tipo          TipoArticulo
+  marca         String
+  modelo        String
+  color         String?
+  material      String?
+  talla         String? // en monturas: calibre-puente-varilla, 52-18-140
+  graduacion    String? // en lentes de contacto
+  codigoBarras  String
+  /// Sus unidades se llevan por lote y fecha de vencimiento.
+  porLote       Boolean                @default(false)
+  stock         Int                    @default(0)
+  stockMinimo   Int                    @default(0)
+  costoPromedio Decimal                @default(0) @db.Decimal(12, 4)
+  precio        Decimal                @db.Decimal(10, 2)
+  activo        Boolean                @default(true)
+  creadoEn      DateTime               @default(now())
+  /// Descripción y código sin tildes ni mayúsculas. La escribe un trigger.
+  busqueda      String                 @default("")
+  lotes         Lote[]
+  movimientos   MovimientoInventario[]
+  lineas        VentaLinea[]
+
+  @@unique([sedeId, codigoBarras])
+  @@index([sedeId, tipo, marca, modelo])
+  @@index([busqueda(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
+model Lote {
+  id          String                 @id @default(uuid())
+  articuloId  String
+  articulo    Articulo               @relation(fields: [articuloId], references: [id])
+  codigo      String
+  vence       DateTime               @db.Date
+  stock       Int                    @default(0) // la suma de sus movimientos
+  movimientos MovimientoInventario[]
+
+  @@unique([articuloId, codigo])
+  @@index([vence])
+}
+
+/// Lo que se cobra sin mover stock: examen de la vista, montaje, reparaciones.
+model Servicio {
+  id     String       @id @default(uuid())
+  nombre String       @unique
+  precio Decimal      @db.Decimal(10, 2) // con IGV
+  activo Boolean      @default(true)
+  lineas VentaLinea[]
+}
+
+/// Descuento máximo, en porcentaje, que cada rol aplica sin autorización (RF-33).
+model LimiteDescuento {
+  rol        Rol     @id
+  porcentaje Decimal @db.Decimal(5, 2)
+}
+
+/// Una cotización que al confirmarse pasa a venta. Todos los importes en soles y
+/// con IGV. Siempre: total = subtotal - descuento, y saldo = total - devuelto - pagado.
 model Venta {
-  id          String         @id @default(uuid())
-  pacienteId  String?
-  paciente    Paciente?      @relation(fields: [pacienteId], references: [id])
-  vendedorId  String
-  vendedor    Usuario        @relation(fields: [vendedorId], references: [id])
-  fecha       DateTime       @default(now())
-  total       Decimal        @db.Decimal(10, 2)
-  descuento   Decimal        @default(0) @db.Decimal(10, 2)
-  pagado      Decimal        @default(0) @db.Decimal(10, 2)
-  saldo       Decimal        @default(0) @db.Decimal(10, 2)
-  estado      EstadoVenta    @default(COTIZACION)
-  comprobante String? // serie-número de boleta/factura SUNAT
-  detalles    Json
-  pagos       Pago[]
-  ordenes     OrdenTrabajo[]
+  id            String         @id @default(uuid())
+  numero        Int            @unique @default(autoincrement())
+  sedeId        String
+  sede          Sede           @relation(fields: [sedeId], references: [id])
+  pacienteId    String? // null: venta de mostrador
+  paciente      Paciente?      @relation(fields: [pacienteId], references: [id])
+  recetaId      String?
+  receta        Receta?        @relation(fields: [recetaId], references: [id])
+  vendedorId    String
+  vendedor      Usuario        @relation(fields: [vendedorId], references: [id])
+  creadaEn      DateTime       @default(now())
+  /// Cuándo se confirmó la venta; en una cotización, cuándo se hizo.
+  fecha         DateTime       @default(now())
+  validaHasta   DateTime       @db.Date // hasta cuándo se respeta la cotización
+  subtotal      Decimal        @db.Decimal(10, 2)
+  descuento     Decimal        @default(0) @db.Decimal(10, 2)
+  total         Decimal        @db.Decimal(10, 2)
+  devuelto      Decimal        @default(0) @db.Decimal(10, 2) // importe de lo devuelto
+  pagado        Decimal        @default(0) @db.Decimal(10, 2) // suma de sus pagos
+  saldo         Decimal        @default(0) @db.Decimal(10, 2) // 0 en cotizaciones y anuladas
+  estado        EstadoVenta    @default(COTIZACION)
+  monturaPropia String? // montura que trae el cliente
+  observaciones String?
+  motivoAnulada String?
+  lineas        VentaLinea[]
+  pagos         Pago[]
+  ordenes       OrdenTrabajo[]
+  devoluciones  Devolucion[]
+
+  @@index([sedeId, estado, fecha])
+  @@index([pacienteId, fecha])
 }
 
+/// Una luna va en una línea por ojo. `descripcion` y `precioUnitario` guardan lo
+/// que se vendió, aunque después cambie el catálogo.
+model VentaLinea {
+  id             String            @id @default(uuid())
+  ventaId        String
+  venta          Venta             @relation(fields: [ventaId], references: [id])
+  posicion       Int
+  tipo           TipoLinea
+  descripcion    String
+  cantidad       Int
+  devueltas      Int               @default(0)
+  precioUnitario Decimal           @db.Decimal(10, 2)
+  importe        Decimal           @db.Decimal(10, 2) // cantidad × precio, antes del descuento de la venta
+  /// Costo al confirmar. null: servicio, o luna de laboratorio aún sin costo.
+  costoUnitario  Decimal?          @db.Decimal(12, 4)
+  articuloId     String?
+  articulo       Articulo?         @relation(fields: [articuloId], references: [id], onDelete: Restrict)
+  servicioId     String?
+  servicio       Servicio?         @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  calidadId      String?
+  calidad        CalidadLuna?      @relation(fields: [calidadId], references: [id], onDelete: Restrict)
+  tipoVision     TipoVision?
+  ojo            Ojo?
+  esfera         Decimal?          @db.Decimal(5, 2)
+  cilindro       Decimal?          @db.Decimal(5, 2)
+  eje            Int?
+  adicion        Decimal?          @db.Decimal(4, 2)
+  enOrdenes      OrdenLuna[]
+  devoluciones   DevolucionLinea[]
+
+  @@index([ventaId])
+  @@index([articuloId])
+  @@index([calidadId])
+}
+
+model Devolucion {
+  id        String            @id @default(uuid())
+  ventaId   String
+  venta     Venta             @relation(fields: [ventaId], references: [id])
+  tipo      TipoDevolucion
+  motivo    String
+  importe   Decimal           @default(0) @db.Decimal(10, 2) // lo que se descuenta de la venta
+  usuarioId String
+  usuario   Usuario           @relation(fields: [usuarioId], references: [id])
+  fecha     DateTime          @default(now())
+  lineas    DevolucionLinea[]
+
+  @@index([ventaId])
+}
+
+model DevolucionLinea {
+  id           String     @id @default(uuid())
+  devolucionId String
+  devolucion   Devolucion @relation(fields: [devolucionId], references: [id])
+  lineaId      String
+  linea        VentaLinea @relation(fields: [lineaId], references: [id])
+  cantidad     Int
+  /// La unidad volvió al stock para venderse otra vez.
+  reingresa    Boolean    @default(false)
+
+  @@index([devolucionId])
+}
+
+/// Turno de caja de una sede: solo hay uno abierto a la vez.
 model Caja {
-  id           String    @id @default(uuid())
-  sedeId       String
-  sede         Sede      @relation(fields: [sedeId], references: [id])
-  abiertaEn    DateTime  @default(now())
-  cerradaEn    DateTime?
-  montoInicial Decimal   @db.Decimal(10, 2)
-  montoArqueo  Decimal?  @db.Decimal(10, 2)
-  pagos        Pago[]
+  id            String           @id @default(uuid())
+  sedeId        String
+  sede          Sede             @relation(fields: [sedeId], references: [id])
+  abiertaPorId  String
+  abiertaPor    Usuario          @relation("CajaAbierta", fields: [abiertaPorId], references: [id])
+  abiertaEn     DateTime         @default(now())
+  cerradaPorId  String?
+  cerradaPor    Usuario?         @relation("CajaCerrada", fields: [cerradaPorId], references: [id], onDelete: Restrict)
+  cerradaEn     DateTime?
+  montoInicial  Decimal          @db.Decimal(10, 2)
+  /// Efectivo que debía haber y el que se contó al cerrar.
+  montoEsperado Decimal?         @db.Decimal(10, 2)
+  montoArqueo   Decimal?         @db.Decimal(10, 2)
+  observaciones String?
+  pagos         Pago[]
+  movimientos   MovimientoCaja[]
+
+  @@index([sedeId, abiertaEn])
 }
 
+/// Efectivo que entra o sale de la caja sin ser de una venta.
+model MovimientoCaja {
+  id        String             @id @default(uuid())
+  cajaId    String
+  caja      Caja               @relation(fields: [cajaId], references: [id])
+  tipo      TipoMovimientoCaja
+  monto     Decimal            @db.Decimal(10, 2)
+  concepto  String
+  usuarioId String
+  usuario   Usuario            @relation(fields: [usuarioId], references: [id])
+  fecha     DateTime           @default(now())
+
+  @@index([cajaId])
+}
+
+/// De solo inserción. Un monto negativo es dinero devuelto al cliente.
 model Pago {
-  id      String     @id @default(uuid())
-  ventaId String
-  venta   Venta      @relation(fields: [ventaId], references: [id])
-  cajaId  String
-  caja    Caja       @relation(fields: [cajaId], references: [id])
-  metodo  MetodoPago
-  monto   Decimal    @db.Decimal(10, 2)
-  fecha   DateTime   @default(now())
+  id         String     @id @default(uuid())
+  ventaId    String
+  venta      Venta      @relation(fields: [ventaId], references: [id])
+  cajaId     String
+  caja       Caja       @relation(fields: [cajaId], references: [id])
+  metodo     MetodoPago
+  monto      Decimal    @db.Decimal(10, 2)
+  referencia String? // número de operación
+  usuarioId  String
+  usuario    Usuario    @relation(fields: [usuarioId], references: [id])
+  fecha      DateTime   @default(now())
+
+  @@index([ventaId])
+  @@index([cajaId])
+  @@index([fecha])
 }
 
 model Proveedor {
@@ -450,17 +674,54 @@ model Proveedor {
   movimientos MovimientoInventario[]
 }
 
+/// Se crea al confirmar una venta con lunas, o al reponerlas por garantía. Su
+/// sede es la de la venta.
 model OrdenTrabajo {
-  id             String      @id @default(uuid())
-  codigo         String      @unique // para consulta pública del estado
+  id             String        @id @default(uuid())
+  codigo         String        @unique // AV-XXXX-XXXX, al azar: el cliente consulta con él
   ventaId        String
-  venta          Venta       @relation(fields: [ventaId], references: [id])
+  venta          Venta         @relation(fields: [ventaId], references: [id])
   recetaId       String
-  receta         Receta      @relation(fields: [recetaId], references: [id])
+  receta         Receta        @relation(fields: [recetaId], references: [id])
   laboratorioId  String?
-  laboratorio    Proveedor?  @relation(fields: [laboratorioId], references: [id])
-  estado         EstadoOrden @default(REGISTRADA)
-  fechaPrometida DateTime
+  laboratorio    Proveedor?    @relation(fields: [laboratorioId], references: [id])
+  estado         EstadoOrden   @default(REGISTRADA)
+  garantia       Boolean       @default(false)
+  creadaEn       DateTime      @default(now())
+  fechaPrometida DateTime      @db.Date
   fechaEntrega   DateTime?
   observaciones  String?
+  lunas          OrdenLuna[]
+  eventos        OrdenEvento[]
+
+  @@index([estado, fechaPrometida])
+  @@index([ventaId])
+  @@index([recetaId])
+}
+
+/// Las lunas que lleva la orden, y si salieron del stock o se piden al laboratorio.
+model OrdenLuna {
+  id      String       @id @default(uuid())
+  ordenId String
+  orden   OrdenTrabajo @relation(fields: [ordenId], references: [id])
+  lineaId String
+  linea   VentaLinea   @relation(fields: [lineaId], references: [id])
+  origen  OrigenLuna
+
+  @@unique([ordenId, lineaId])
+  @@index([lineaId])
+}
+
+/// Cada cambio de estado de la orden.
+model OrdenEvento {
+  id        String       @id @default(uuid())
+  ordenId   String
+  orden     OrdenTrabajo @relation(fields: [ordenId], references: [id])
+  estado    EstadoOrden
+  nota      String?
+  usuarioId String
+  usuario   Usuario      @relation(fields: [usuarioId], references: [id])
+  fecha     DateTime     @default(now())
+
+  @@index([ordenId, fecha])
 }
