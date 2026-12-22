@@ -2,10 +2,13 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AgendaModule } from './agenda/agenda.module.js';
+import { ArticulosModule } from './articulos/articulos.module.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CajaModule } from './caja/caja.module.js';
 import { ClinicaModule } from './clinica/clinica.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
+import { OrdenesModule } from './ordenes/ordenes.module.js';
 import { PacientesModule } from './pacientes/pacientes.module.js';
 import { PermisosModule } from './permisos/permisos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -14,6 +17,7 @@ import { RecordatoriosModule } from './recordatorios/recordatorios.module.js';
 import { SedesModule } from './sedes/sedes.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { WebModule } from './web/web.module.js';
+import { VentasModule } from './ventas/ventas.module.js';
 
 @Module({
   imports: [
@@ -31,6 +35,10 @@ import { WebModule } from './web/web.module.js';
     AgendaModule,
     RecordatoriosModule,
     WebModule,
+    ArticulosModule,
+    CajaModule,
+    OrdenesModule,
+    VentasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

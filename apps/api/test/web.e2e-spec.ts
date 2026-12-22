@@ -132,12 +132,16 @@ describe('Web pública y recordatorios (e2e)', () => {
     await montura('Agotada', 0);
     await montura('Retirada', 1, false);
     const { body } = await publico('catalogo').expect(200);
-    expect(body.monturas).toHaveLength(1);
-    expect(body.monturas[0]).toMatchObject({
+    // Otros archivos de pruebas también dejan monturas en la base.
+    const mias = body.monturas.filter((m: { marca: string }) =>
+      ['Disponible', 'Agotada', 'Retirada'].includes(m.marca),
+    );
+    expect(mias).toHaveLength(1);
+    expect(mias[0]).toMatchObject({
       marca: 'Disponible',
       precio: null,
     });
-    expect(JSON.stringify(body)).not.toMatch(/costo|stock"/i);
+    expect(JSON.stringify(body)).not.toMatch(/"(costo|stock)/);
   });
 
   it('consulta un pedido por su código, sin datos del paciente', async () => {
