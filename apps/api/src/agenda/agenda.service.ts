@@ -181,7 +181,13 @@ export class AgendaService {
   }
 
   /** Reserva desde la web: la toma el optometrista libre con menos citas ese día. */
-  async reservarDesdeWeb({ consentimiento: _, inicio, ...datos }: ReservaDto) {
+  async reservarDesdeWeb({
+    inicio,
+    nombre,
+    telefono,
+    email,
+    motivo,
+  }: ReservaDto) {
     const dia = diaEnLima(inicio);
     return this.prisma.transaccionSistema(async (tx) => {
       const configuracion = await tx.configuracionWeb.findFirst();
@@ -189,10 +195,10 @@ export class AgendaService {
         throw new ConflictException('Las reservas en línea están cerradas.');
       }
       // Dos reservas simultáneas del mismo teléfono se cuentan una tras otra.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`cita:${datos.telefono}`}))::text`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`cita:${telefono}`}))::text`;
       const pendientes = await tx.cita.count({
         where: {
-          telefono: datos.telefono,
+          telefono,
           origen: 'WEB',
           inicio: { gte: new Date() },
           estado: { in: ['SOLICITADA', 'CONFIRMADA'] },
@@ -226,7 +232,10 @@ export class AgendaService {
       }
       return tx.cita.create({
         data: {
-          ...datos,
+          nombre,
+          telefono,
+          email,
+          motivo,
           inicio,
           fin,
           optometristaId: elegido.id,
@@ -359,25 +368,23 @@ export class AgendaService {
   ) {
     await this.bloquear(tx, optometristaId);
     const dia = aFecha(diaEnLima(inicio));
-    const [cruce, bloqueo] = await Promise.all([
-      tx.cita.findFirst({
-        where: {
-          ...ACTIVAS,
-          optometristaId,
-          id: { not: citaId },
-          inicio: { lt: fin },
-          fin: { gt: inicio },
-        },
-      }),
-      tx.bloqueoAgenda.findFirst({
-        where: { optometristaId, desde: { lte: dia }, hasta: { gte: dia } },
-      }),
-    ]);
+    const cruce = await tx.cita.findFirst({
+      where: {
+        ...ACTIVAS,
+        optometristaId,
+        id: { not: citaId },
+        inicio: { lt: fin },
+        fin: { gt: inicio },
+      },
+    });
     if (cruce) {
       throw new ConflictException(
         `Esa hora se cruza con la cita de ${cruce.nombre}.`,
       );
     }
+    const bloqueo = await tx.bloqueoAgenda.findFirst({
+      where: { optometristaId, desde: { lte: dia }, hasta: { gte: dia } },
+    });
     if (bloqueo) {
       throw new ConflictException('El optometrista no atiende ese día.');
     }

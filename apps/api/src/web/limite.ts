@@ -1,4 +1,4 @@
-import { type ExecutionContext, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 export const MINUTO = 60_000;
@@ -21,7 +21,7 @@ export class LimitePorVisitante extends ThrottlerGuard {
     );
   }
 
-  protected getErrorMessage(_: ExecutionContext) {
+  protected getErrorMessage() {
     return Promise.resolve(
       'Hiciste muchas consultas seguidas. Espera un minuto e intenta de nuevo.',
     );
