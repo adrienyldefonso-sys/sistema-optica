@@ -1,15 +1,16 @@
 import { Suspense } from "react";
+import { Pestanas } from "@/componentes/pestanas";
 import { puede, usuarioActual } from "@/lib/usuario";
-import { Pestanas } from "./pestanas";
 
 const CONSULTA = [
-  { nombre: "Stock", ruta: "/inventario" },
+  { nombre: "Lunas", ruta: "/inventario" },
+  { nombre: "Monturas y accesorios", ruta: "/inventario/articulos" },
   { nombre: "Disponibilidad", ruta: "/inventario/disponibilidad" },
-  { nombre: "Alertas", ruta: "/inventario/alertas" },
+  { nombre: "Lunas por reponer", ruta: "/inventario/alertas" },
   { nombre: "Movimientos", ruta: "/inventario/movimientos" },
 ];
 const GESTION = [
-  { nombre: "Registrar ingreso", ruta: "/inventario/ingreso" },
+  { nombre: "Ingreso de lunas", ruta: "/inventario/ingreso" },
   { nombre: "Conteo físico", ruta: "/inventario/conteos" },
   { nombre: "Valorización", ruta: "/inventario/valorizacion" },
   { nombre: "Calidades", ruta: "/inventario/calidades" },
@@ -31,5 +32,7 @@ async function Navegacion() {
   const usuario = await usuarioActual();
   if (!puede(usuario, "inventario")) return null;
   const gestiona = puede(usuario, "inventario", "gestionar");
-  return <Pestanas enlaces={gestiona ? [...CONSULTA, ...GESTION] : CONSULTA} />;
+  return (
+    <Pestanas nombre="Inventario" enlaces={gestiona ? [...CONSULTA, ...GESTION] : CONSULTA} />
+  );
 }

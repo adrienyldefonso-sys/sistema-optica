@@ -28,7 +28,7 @@ export function TablaMovimientos({
       {movimientos.map((m) => (
         <tr key={m.id}>
           <td className="whitespace-nowrap">{fechaHora(m.fecha)}</td>
-          {conLuna && (
+          {conLuna && m.lunaVariante && (
             <td className="whitespace-nowrap">
               <Link
                 href={`/inventario/lunas/${m.lunaVariante.id}`}
@@ -52,7 +52,9 @@ export function TablaMovimientos({
             <td className="whitespace-nowrap tabular-nums">{soles(m.costoUnitario ?? 0)}</td>
           )}
           <td>
-            {[m.proveedor?.razonSocial, m.documento, m.motivo].filter(Boolean).join(" · ")}
+            {[m.proveedor?.razonSocial, m.documento, m.lote && `Lote ${m.lote.codigo}`, m.motivo]
+              .filter(Boolean)
+              .join(" · ")}
           </td>
           <td>{m.usuario.nombre}</td>
         </tr>

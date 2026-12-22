@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnviarPdf } from "@/componentes/enviar-pdf";
 import {
   claseBoton,
   claseEnlace,
@@ -11,7 +12,6 @@ import { BASES, dioptrias, nombreCompleto, TIPOS_VISION } from "@/lib/clinica";
 import { fechaDia, hoy } from "@/lib/fechas";
 import { exigirPermiso, puede } from "@/lib/usuario";
 import { obtenerReceta } from "../../pacientes/datos";
-import { EnviarPdf } from "./enviar-pdf";
 
 const mm = (valor: string | null) => (valor === null ? "—" : `${Number(valor)} mm`);
 
@@ -27,6 +27,8 @@ export default async function VerReceta({ params }: PageProps<"/recetas/[id]">) 
     ["Altura de montaje", mm(receta.alturaMontaje)],
   ];
   const editable = puede(usuario, "clinica", "gestionar") && receta._count.ordenes === 0;
+  // La orden de trabajo se crea al confirmar la venta.
+  const vende = puede(usuario, "ventas", "gestionar");
   return (
     <div className="max-w-4xl">
       <Titulo
@@ -41,9 +43,18 @@ export default async function VerReceta({ params }: PageProps<"/recetas/[id]">) 
               ruta={`/recetas/${id}/pdf`}
               nombre={`receta-${paciente.numeroDocumento}-${receta.fecha.slice(0, 10)}.pdf`}
             />
-            <a href={`/recetas/${id}/pdf`} target="_blank" className={claseBoton()}>
+            <a
+              href={`/recetas/${id}/pdf`}
+              target="_blank"
+              className={claseBoton(vende ? "secundario" : "primario")}
+            >
               Imprimir
             </a>
+            {vende && (
+              <Link href={`/ventas/nueva?recetaId=${id}`} className={claseBoton()}>
+                Cotizar o vender
+              </Link>
+            )}
           </div>
         }
       >
