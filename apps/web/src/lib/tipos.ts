@@ -17,7 +17,10 @@ export type Modulo =
   | "caja"
   | "ordenes"
   | "compras"
-  | "reportes";
+  | "reportes"
+  | "agenda"
+  | "recordatorios"
+  | "web";
 export type Accion = "ver" | "gestionar";
 
 export type UsuarioSesion = {

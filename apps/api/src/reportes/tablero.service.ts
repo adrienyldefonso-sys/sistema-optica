@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
-import { aFecha, hoyEnLima, inicioEnLima, sumarDias } from '../comun/fechas.js';
+import {
+  aFecha,
+  hoyEnLima,
+  instanteEnLima,
+  sumarDias,
+} from '../comun/fechas.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { EstadoOrden } from '../generated/prisma/enums.js';
 import { type Modulo, tienePermiso } from '../permisos/matriz.js';
@@ -70,7 +75,7 @@ export class TableroService {
       this.prisma.$queryRaw<{ cobrado: string }[]>`
         SELECT coalesce(sum(p."monto"), 0)::text AS "cobrado"
         FROM "Pago" p JOIN "Venta" v ON v."id" = p."ventaId"
-        WHERE v."sedeId" = ${sedeId} AND p."fecha" >= ${inicioEnLima(hoy)}`,
+        WHERE v."sedeId" = ${sedeId} AND p."fecha" >= ${instanteEnLima(hoy)}`,
       this.prisma.$queryRaw<{ porCobrar: string; deudores: number }[]>`
         SELECT coalesce(sum(v."saldo"), 0)::text AS "porCobrar", count(*)::int AS "deudores"
         FROM "Venta" v WHERE v."sedeId" = ${sedeId} AND ${CONFIRMADA} AND v."saldo" > 0`,
@@ -85,7 +90,7 @@ export class TableroService {
       SELECT count(*)::int AS "ventas",
         coalesce(sum(v."total" - v."devuelto"), 0)::text AS "neto"
       FROM "Venta" v
-      WHERE v."sedeId" = ${sedeId} AND ${CONFIRMADA} AND v."fecha" >= ${inicioEnLima(hoy)}
+      WHERE v."sedeId" = ${sedeId} AND ${CONFIRMADA} AND v."fecha" >= ${instanteEnLima(hoy)}
         ${vendedorId ? Prisma.sql`AND v."vendedorId" = ${vendedorId}` : Prisma.empty}`;
     return fila;
   }

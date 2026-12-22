@@ -31,7 +31,7 @@ La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-
 
 ```
 apps/
-  web/   Next.js 16 + Tailwind: sistema interno (y luego la web pública)
+  web/   Next.js 16 + Tailwind: web pública y sistema interno
   api/   NestJS 12 + Prisma 7: API REST
     prisma/schema.prisma   Modelo de datos inicial
 docs/    Requerimientos y plan de trabajo
@@ -65,9 +65,13 @@ cp .env.example .env    # completa los valores
 docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
 ```
 
-Para cargar los datos ficticios, agrega `run --rm migrar node dist/demo.js` a los mismos `-f`.
-
 Aplica las migraciones, crea el administrador y deja la web en `http://localhost:3000`. Para usarla desde otros equipos va detrás de un proxy con HTTPS: sin HTTPS los navegadores rechazan las cookies de sesión.
+
+Para cargar los datos ficticios en este modo:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml run --rm migrar node dist/demo.js
+```
 
 ## Usuarios, permisos y auditoría
 
@@ -88,3 +92,7 @@ El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](
 ## Compras, reportes y facturación
 
 Reglas de cada módulo y qué falta para emitir comprobantes reales: [docs/compras-reportes-facturacion.md](docs/compras-reportes-facturacion.md).
+
+## Citas, recordatorios y web pública
+
+Reglas de la agenda, modo de prueba de los avisos y qué publica la web: [docs/citas-y-web.md](docs/citas-y-web.md).

@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { leerConfig } from '../comun/config.js';
 import { aFecha, hoyEnLima } from '../comun/fechas.js';
 import {
   aBuffer,
@@ -40,6 +41,7 @@ export function crearVentaPdf(venta: VentaCompleta): Promise<Buffer> {
       Author: 'Óptica Ares Vision',
     },
   });
+  const web = leerConfig().WEB_ORIGIN.replace(/^https?:\/\//, '');
   const listo = aBuffer(doc);
   const { linea, dato, raya, encabezado } = lienzo(doc);
   const ancho = doc.page.width - MARGEN * 2;
@@ -129,7 +131,7 @@ export function crearVentaPdf(venta: VentaCompleta): Promise<Buffer> {
       negrita: true,
     });
     linea(
-      `Fecha de entrega: ${dia(orden.fechaPrometida)}`,
+      `Fecha de entrega: ${dia(orden.fechaPrometida)}. Consulte su avance en ${web}/pedido`,
       MARGEN,
       y + 14,
       ancho,

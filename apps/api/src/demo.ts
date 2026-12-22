@@ -419,6 +419,55 @@ async function cargar(url: string, email: string, password: string) {
     concepto: 'Movilidad al laboratorio',
   });
 
+  // Compras, agenda, web y facturación ------------------------------------------
+  const compra = await admin('POST', '/compras', {
+    proveedorId: lunasProveedor.id,
+    fechaEsperada: masDias(3),
+  });
+  await admin('PUT', `/compras/${compra.id}/lunas`, {
+    calidadId: calidad(0),
+    tipoVision: 'MONOFOCAL',
+    lineas: [-3, -3.5, -4].map((esfera) => ({
+      esfera,
+      cilindro: -1,
+      cantidad: 6,
+      costoUnitario: 14,
+    })),
+  });
+  await admin('POST', `/compras/${compra.id}/pedir`);
+
+  const { id: optometristaId } = await optometrista('GET', '/auth/yo');
+  await admin('PUT', `/agenda/horarios/${optometristaId}`, {
+    tramos: [1, 2, 3, 4, 5, 6].flatMap((diaSemana) => [
+      { diaSemana, desde: 9 * 60, hasta: 13 * 60 },
+      { diaSemana, desde: 15 * 60, hasta: 19 * 60 },
+    ]),
+  });
+  await vendedor('POST', '/citas', {
+    optometristaId,
+    pacienteId: rosa.id,
+    nombre: 'Rosa Chávez Ríos',
+    telefono: '999000111',
+    inicio: `${masDias(1)}T10:00:00-05:00`,
+    duracion: 30,
+    motivo: 'Control anual',
+  });
+  await admin('PUT', '/web/configuracion', {
+    telefono: '999000333',
+    whatsapp: '+51999000333',
+    horario: 'Lunes a sábado, de 9 a. m. a 7 p. m.',
+    reservas: true,
+    duracionCita: 30,
+    mostrarPrecios: false,
+  });
+  await admin('PUT', '/comprobantes/datos-fiscales', {
+    ruc: '20999000054',
+    razonSocial: 'Óptica de Prueba S.A.C.',
+    nombreComercial: 'Ares Vision',
+    direccion: 'Av. San Martín',
+    ubigeo: '150132',
+  });
+
   console.log(
     [
       'Datos de prueba listos. Todas las cuentas usan la contraseña de ADMIN_PASSWORD:',
