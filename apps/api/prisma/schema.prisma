@@ -15,7 +15,6 @@ enum Rol {
   ADMINISTRADOR
   OPTOMETRISTA
   VENDEDOR
-  TECNICO
 }
 
 enum AccionAuditoria {

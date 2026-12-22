@@ -21,12 +21,13 @@ export type Permisos = Partial<Record<Modulo, Accion>>;
 
 /**
  * Qué puede hacer cada rol. Lo que no aparece está prohibido.
- * RNF-02: solo optometrista y administrador tienen `clinica`.
+ * RNF-02: solo el optometrista registra datos clínicos; los demás los consultan.
  */
 export const PERMISOS: Record<Rol, Permisos> = {
-  [Rol.ADMINISTRADOR]: Object.fromEntries(
-    MODULOS.map((modulo) => [modulo, 'gestionar']),
-  ),
+  [Rol.ADMINISTRADOR]: {
+    ...Object.fromEntries(MODULOS.map((modulo) => [modulo, 'gestionar'])),
+    clinica: 'ver',
+  },
   [Rol.OPTOMETRISTA]: {
     pacientes: 'gestionar',
     clinica: 'gestionar',
@@ -35,13 +36,10 @@ export const PERMISOS: Record<Rol, Permisos> = {
   },
   [Rol.VENDEDOR]: {
     pacientes: 'gestionar',
+    clinica: 'ver',
     inventario: 'ver',
     ventas: 'gestionar',
     caja: 'gestionar',
-    ordenes: 'gestionar',
-  },
-  [Rol.TECNICO]: {
-    inventario: 'ver',
     ordenes: 'gestionar',
   },
 };

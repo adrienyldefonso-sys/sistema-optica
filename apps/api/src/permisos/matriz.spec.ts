@@ -2,11 +2,14 @@ import { Rol } from '../generated/prisma/enums.js';
 import { MODULOS, tienePermiso } from './matriz.js';
 
 describe('matriz de permisos', () => {
-  it('solo optometrista y administrador ven datos clínicos (RNF-02)', () => {
-    const conAcceso = Object.values(Rol).filter((rol) =>
-      tienePermiso(rol, 'clinica', 'ver'),
+  it('todos consultan datos clínicos, pero solo el optometrista los registra (RNF-02)', () => {
+    const roles = Object.values(Rol);
+    expect(roles.every((rol) => tienePermiso(rol, 'clinica', 'ver'))).toBe(
+      true,
     );
-    expect(conAcceso.sort()).toEqual(['ADMINISTRADOR', 'OPTOMETRISTA']);
+    expect(
+      roles.filter((rol) => tienePermiso(rol, 'clinica', 'gestionar')),
+    ).toEqual(['OPTOMETRISTA']);
   });
 
   it('solo el administrador accede a usuarios, sedes y auditoría', () => {
@@ -24,8 +27,8 @@ describe('matriz de permisos', () => {
     expect(tienePermiso('OPTOMETRISTA', 'inventario', 'gestionar')).toBe(false);
   });
 
-  it('el administrador gestiona todos los módulos', () => {
-    for (const modulo of MODULOS) {
+  it('el administrador gestiona todos los módulos menos el clínico', () => {
+    for (const modulo of MODULOS.filter((m) => m !== 'clinica')) {
       expect(tienePermiso('ADMINISTRADOR', modulo, 'gestionar')).toBe(true);
     }
   });
