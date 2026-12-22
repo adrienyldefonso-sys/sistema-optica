@@ -13,12 +13,12 @@ export class ApiError extends Error {
   }
 }
 
-/** Petición sin sesión: solo para iniciar una. */
+/** Petición sin sesión: para iniciar una y para la web pública. */
 export async function apiPublica<T>(
   ruta: string,
-  { method = "GET", body, token }: Opciones & { token?: string } = {},
+  { method = "GET", body, token, visitante }: Opciones & Origen = {},
 ): Promise<T> {
-  const respuesta = await pedir(ruta, { method, body, token });
+  const respuesta = await pedir(ruta, { method, body, token, visitante });
   if (respuesta.status === 204) return undefined as T;
   return (await respuesta.json()) as T;
 }
@@ -29,7 +29,10 @@ type Opciones = {
   body?: unknown;
 };
 
-async function pedir(ruta: string, { method, body, token }: Opciones & { token?: string }) {
+/** `visitante`: su dirección, para que la API limite a quien hace demasiadas consultas. */
+type Origen = { token?: string; visitante?: string };
+
+async function pedir(ruta: string, { method, body, token, visitante }: Opciones & Origen) {
   const esJson = body !== undefined && !(body instanceof FormData);
   let respuesta: Response;
   try {
@@ -38,6 +41,7 @@ async function pedir(ruta: string, { method, body, token }: Opciones & { token?:
       headers: {
         ...(esJson && { "Content-Type": "application/json" }),
         ...(token && { Authorization: `Bearer ${token}` }),
+        ...(visitante && { "x-visitante": visitante }),
       },
       body: esJson ? JSON.stringify(body) : (body as FormData | undefined),
       cache: "no-store",

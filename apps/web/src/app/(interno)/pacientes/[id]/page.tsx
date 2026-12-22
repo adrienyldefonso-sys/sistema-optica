@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { claseBoton, claseEnlace, Etiqueta, Panel, Titulo } from "@/componentes/ui";
+import { type Cita, ESTADOS_CITA, TONO_CITA } from "@/lib/agenda";
 import { api } from "@/lib/api";
 import {
   ANTECEDENTES_TEXTO,
@@ -11,7 +12,7 @@ import {
   type Paciente,
   PARENTESCOS,
 } from "@/lib/clinica";
-import { edad, fechaDia } from "@/lib/fechas";
+import { edad, fechaDia, fechaHora } from "@/lib/fechas";
 import { exigirPermiso, puede } from "@/lib/usuario";
 import { obtenerHistorial, obtenerPaciente } from "../datos";
 import { Archivos } from "./archivos";
@@ -21,9 +22,10 @@ export default async function Ficha({ params }: PageProps<"/pacientes/[id]">) {
   const { id } = await params;
   const usuario = await exigirPermiso("pacientes");
   const paciente = await obtenerPaciente(id);
-  const [historial, archivos] = await Promise.all([
+  const [historial, archivos, citas] = await Promise.all([
     obtenerHistorial(id),
     api<Archivo[]>(`/pacientes/${id}/archivos`),
+    puede(usuario, "agenda") ? api<Cita[]>(`/citas?pacienteId=${encodeURIComponent(id)}`) : [],
   ]);
   const esClinico = puede(usuario, "clinica", "gestionar");
   return (
@@ -31,6 +33,11 @@ export default async function Ficha({ params }: PageProps<"/pacientes/[id]">) {
       <Titulo
         accion={
           <div className="flex flex-wrap gap-3">
+            {puede(usuario, "agenda", "gestionar") && (
+              <Link href={`/agenda/nueva?paciente=${id}`} className={claseBoton("secundario")}>
+                Agendar cita
+              </Link>
+            )}
             {esClinico && (
               <>
                 <Link
@@ -57,6 +64,7 @@ export default async function Ficha({ params }: PageProps<"/pacientes/[id]">) {
       <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
         <div className="flex flex-col gap-6">
           <Datos paciente={paciente} editable={puede(usuario, "pacientes", "gestionar")} />
+          {citas.length > 0 && <Citas citas={citas} />}
           <Antecedentes paciente={paciente} editable={esClinico} />
           <Archivos
             pacienteId={id}
@@ -142,6 +150,23 @@ function Datos({ paciente, editable }: { paciente: Paciente; editable: boolean }
           Editar datos
         </Link>
       )}
+    </Panel>
+  );
+}
+
+function Citas({ citas }: { citas: Cita[] }) {
+  return (
+    <Panel titulo="Citas">
+      <ul className="flex flex-col divide-y divide-linea">
+        {citas.map((cita) => (
+          <li key={cita.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <Link href={`/agenda/${cita.id}`} className={claseEnlace}>
+              {fechaHora(cita.inicio)}
+            </Link>
+            <Etiqueta tono={TONO_CITA[cita.estado]}>{ESTADOS_CITA[cita.estado]}</Etiqueta>
+          </li>
+        ))}
+      </ul>
     </Panel>
   );
 }

@@ -419,6 +419,38 @@ async function cargar(url: string, email: string, password: string) {
     concepto: 'Movilidad al laboratorio',
   });
 
+  // Citas y avisos -------------------------------------------------------------
+  const { id: optometristaId } = await optometrista('GET', '/auth/yo');
+  await optometrista('PUT', `/agenda/horarios/${optometristaId}`, {
+    tramos: [1, 2, 3, 4, 5, 6].flatMap((diaSemana) => [
+      { diaSemana, desde: 9 * 60, hasta: 13 * 60 },
+      { diaSemana, desde: 15 * 60, hasta: 19 * 60 },
+    ]),
+  });
+  const dias = await admin<{ horas: string[] }[]>(
+    'GET',
+    '/publico/citas/disponibilidad',
+  );
+  await vendedor('POST', '/citas', {
+    optometristaId,
+    pacienteId: rosa.id,
+    nombre: 'Rosa Chávez Ríos',
+    telefono: '999000111',
+    motivo: 'Control de la vista',
+    inicio: dias[0].horas[0],
+    duracion: 30,
+  });
+  // Pedida desde la web: queda por confirmar.
+  await admin('POST', '/publico/citas', {
+    nombre: 'Diana Paredes',
+    telefono: '999000333',
+    motivo: 'Medirme la vista',
+    inicio: dias[1].horas[1],
+    consentimiento: true,
+  });
+  // Arma los avisos en modo de prueba: no envía nada.
+  await admin('POST', '/recordatorios/procesar');
+
   console.log(
     [
       'Datos de prueba listos. Todas las cuentas usan la contraseña de ADMIN_PASSWORD:',

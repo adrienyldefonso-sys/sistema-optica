@@ -31,7 +31,7 @@ La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-
 
 ```
 apps/
-  web/   Next.js 16 + Tailwind: sistema interno (y luego la web pública)
+  web/   Next.js 16 + Tailwind: web pública y sistema interno
   api/   NestJS 12 + Prisma 7: API REST
     prisma/schema.prisma   Modelo de datos inicial
 docs/    Requerimientos y plan de trabajo
@@ -56,7 +56,7 @@ pnpm dev            # web en http://localhost:3000, API en http://localhost:4000
 
 Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta última usa la base `aresvision_test`, que borra y crea sola.
 
-`pnpm db:demo` carga pacientes, recetas, stock, precios y ventas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
+`pnpm db:demo` carga pacientes, recetas, stock, precios, ventas y citas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
 
 ### Todo en Docker
 
@@ -84,3 +84,7 @@ Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo:
 ## Monturas, ventas, caja y órdenes
 
 El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](docs/ventas-y-ordenes.md).
+
+## Citas, recordatorios y web pública
+
+Reglas de la agenda, modo de prueba de los avisos y qué publica la web: [docs/citas-y-web.md](docs/citas-y-web.md).

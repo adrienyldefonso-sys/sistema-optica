@@ -21,14 +21,20 @@ services:
     environment:
       DATABASE_URL: *base-datos
       JWT_SECRET: ${JWT_SECRET:?}
+      WEB_ORIGIN: ${SITE_URL:-http://localhost:3000}
     depends_on:
       migrar: { condition: service_completed_successfully }
 
   web:
-    build: { context: ., dockerfile: apps/web/Dockerfile }
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:
       API_URL: http://api:4000
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
     ports:
       # Solo local: hacia afuera va detrás de un proxy con HTTPS (RNF-03).
       - "127.0.0.1:3000:3000"
