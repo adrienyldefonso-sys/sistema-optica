@@ -66,13 +66,20 @@ describe('Inventario de lunas (e2e)', () => {
     }[];
   }
 
-  it('trae las tres calidades de la óptica', async () => {
+  it('trae las tres calidades de la óptica con sus medidas de stock', async () => {
     const { body } = await admin.get('/api/inventario/calidades').expect(200);
-    expect(body.map((c: { nombre: string }) => c.nombre)).toEqual(
+    const rango = (nombre: string, cilindroMin: string) =>
+      expect.objectContaining({
+        nombre,
+        esferaMin: '-5.5',
+        esferaMax: '5.5',
+        cilindroMin,
+      });
+    expect(body).toEqual(
       expect.arrayContaining([
-        'Resina antireflex',
-        'Blue protect',
-        'Fotomatic blue',
+        rango('Resina antireflex', '-4'),
+        rango('Blue protect', '-6'),
+        rango('Fotomatic blue', '-4'),
       ]),
     );
   });
