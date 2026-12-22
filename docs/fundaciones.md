@@ -1,0 +1,48 @@
+# Fundaciones: usuarios, permisos y auditoría
+
+Lo que todo módulo nuevo debe usar.
+
+## Permisos por rol
+
+La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ver»; lo vacío está prohibido.
+
+| Módulo | Administrador | Optometrista | Vendedor | Técnico |
+|---|---|---|---|---|
+| Usuarios, sedes, auditoría | gestionar | | | |
+| Pacientes (datos de contacto) | gestionar | gestionar | gestionar | |
+| Clínica (consultas, historial, recetas) | gestionar | gestionar | | |
+| Inventario | gestionar | ver | ver | ver |
+| Ventas | gestionar | | gestionar | |
+| Caja | gestionar | | gestionar | |
+| Órdenes de trabajo | gestionar | ver | gestionar | gestionar |
+| Compras, reportes | gestionar | | | |
+
+`Paciente.antecedentes` es un dato clínico aunque esté en la ficha: la API no debe devolverlo a quien no tiene `clinica`.
+
+El técnico y el vendedor trabajan con las medidas de una orden pero no tienen `clinica`. Los módulos de ventas y órdenes deben entregarles solo las medidas necesarias, no la receta ni el historial.
+
+## En la API
+
+- **Rutas**: cada una lleva `@Permiso('ventas', 'gestionar')`. Sin permiso declarado responde 403; las públicas llevan `@Public()`. El usuario se obtiene con `@CurrentUser() usuario: UsuarioSesion`.
+- **Escrituras**: siempre dentro de `prisma.transaccion((tx) => …)`, que registra quién hizo el cambio. Una escritura fuera de ella falla en la base de datos. Las tareas sin usuario usan `prisma.transaccionSistema()`.
+- **Tablas nuevas**: su migración agrega el trigger de auditoría (instrucciones en `prisma/migrations/20261222030000_auditoria_triggers`). Una prueba e2e falla si falta.
+- **Validación**: esquemas de Zod en `@Body({ schema })`, `@Query({ schema })` y `@Param('id', { schema: idSchema })`.
+
+## En la web
+
+- El navegador nunca llama a la API: lo hacen las páginas y acciones del servidor con `api()` de `src/lib/api.ts`. Los tokens viven en cookies que JavaScript no puede leer.
+- Cada página empieza con `await exigirPermiso('ventas')`.
+- Al construir un módulo, ponle su `ruta` en `src/lib/modulos.ts` para que aparezca en el menú.
+- `proxy.ts` pide sesión en todas las rutas salvo las de `PUBLICAS`.
+
+## Sesión
+
+- Contraseñas con argon2id, mínimo 10 caracteres. La que pone un administrador es temporal: la persona debe cambiarla antes de operar.
+- A los 5 intentos fallidos la cuenta se bloquea 15 minutos; un administrador puede desbloquearla antes.
+- El token de acceso dura 15 minutos. La sesión vence tras 12 horas sin uso o a los 7 días.
+- Desactivar a un usuario o cambiar su rol surte efecto en su siguiente petición.
+- La renovación de tokens se coordina en la memoria del servidor web: corre una sola instancia de `web`, o mueve esa coordinación a un almacén compartido antes de escalar.
+
+## Auditoría
+
+La tabla `Auditoria` guarda fecha, usuario, acción y los valores antes y después. La escriben triggers de PostgreSQL, así que cubre también los cambios hechos por SQL, y no admite modificar ni borrar filas. Contiene datos clínicos de las recetas, por eso solo la ve el administrador.

@@ -12,6 +12,8 @@
     "test": "pnpm -r test",
     "db:up": "docker compose up -d db",
     "db:migrate": "pnpm --filter @aresvision/api prisma:migrate",
-    "db:generate": "pnpm --filter @aresvision/api prisma:generate"
+    "db:generate": "pnpm --filter @aresvision/api prisma:generate",
+    "test:e2e": "pnpm --filter @aresvision/api test:e2e",
+    "db:seed": "pnpm --filter @aresvision/api db:seed"
   }
 }

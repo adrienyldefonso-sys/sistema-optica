@@ -29,4 +29,6 @@ Nest's packages are ESM only, and this project is ESM too: relative imports end 
 
 In this project, `src/main.ts` creates the app with the global prefix `api` and listens on `PORT` (4000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` serves `GET /api/health`; the data model is in `prisma/schema.prisma` (Prisma 7). Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
 
+Before adding a module, read `docs/fundaciones.md` at the repo root: every route needs `@Permiso()`, every business write goes through `PrismaService.transaccion()`, and every new table needs the audit trigger.
+
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.

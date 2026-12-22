@@ -1,0 +1,36 @@
+# Sistema completo en contenedores (el archivo base solo trae la base de datos):
+#   cp .env.example .env    # y completa los valores
+#   docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
+x-base-datos: &base-datos postgresql://aresvision:${POSTGRES_PASSWORD:?}@db:5432/aresvision
+
+services:
+  migrar:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrar }
+    environment:
+      DATABASE_URL: *base-datos
+      JWT_SECRET: ${JWT_SECRET:?}
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: api }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *base-datos
+      JWT_SECRET: ${JWT_SECRET:?}
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+    ports:
+      # Solo local: hacia afuera va detrás de un proxy con HTTPS (RNF-03).
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api: { condition: service_healthy }
