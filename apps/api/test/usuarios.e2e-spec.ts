@@ -22,7 +22,7 @@ describe('Usuarios, sedes y permisos (e2e)', () => {
     for (const ruta of rutas) {
       await request(app.getHttpServer()).get(ruta).expect(401);
     }
-    for (const rol of ['OPTOMETRISTA', 'VENDEDOR', 'TECNICO'] as const) {
+    for (const rol of ['OPTOMETRISTA', 'VENDEDOR'] as const) {
       const { http } = await sesionDe(app, rol);
       for (const ruta of rutas) await http.get(ruta).expect(403);
       await http.post('/api/usuarios').send({}).expect(403);
@@ -110,7 +110,7 @@ describe('Usuarios, sedes y permisos (e2e)', () => {
 
   it('restablecer la contraseña desbloquea y cierra sesiones', async () => {
     const { http: admin } = await sesionDe(app, 'ADMINISTRADOR');
-    const { usuario, refreshToken } = await sesionDe(app, 'TECNICO');
+    const { usuario, refreshToken } = await sesionDe(app, 'VENDEDOR');
     await admin
       .post(`/api/usuarios/${usuario.id}/restablecer-password`)
       .send({ password: 'clave-temporal' })
@@ -136,7 +136,7 @@ describe('Usuarios, sedes y permisos (e2e)', () => {
   });
 
   it('un usuario creado directamente entra con su contraseña', async () => {
-    const { email } = await crearUsuario(app, 'TECNICO');
+    const { email } = await crearUsuario(app, 'VENDEDOR');
     await login(app, email).expect(200);
   });
 });

@@ -38,7 +38,8 @@ describe('Autenticación (e2e)', () => {
         rol: 'VENDEDOR',
         permisos: { ventas: 'gestionar', inventario: 'ver' },
       });
-      expect(body.permisos).not.toHaveProperty('clinica');
+      expect(body.permisos.clinica).toBe('ver');
+      expect(body.permisos).not.toHaveProperty('usuarios');
       expect(JSON.stringify(body)).not.toContain('argon2');
     });
 

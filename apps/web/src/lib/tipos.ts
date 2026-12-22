@@ -3,7 +3,6 @@ export const ROLES = {
   ADMINISTRADOR: "Administrador",
   OPTOMETRISTA: "Optometrista",
   VENDEDOR: "Vendedor",
-  TECNICO: "Técnico de taller",
 } as const;
 export type Rol = keyof typeof ROLES;
 

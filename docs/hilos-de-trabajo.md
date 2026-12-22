@@ -19,10 +19,10 @@ Los hilos 2 y 3 pueden avanzar en paralelo en cuanto el hilo 1 termine.
 ## Alcance de cada hilo
 
 ### 1. Fundaciones: usuarios, roles y auditoría
-Login con contraseña cifrada (argon2), JWT con refresh token, bloqueo tras 5 intentos, roles (administrador, optometrista, vendedor, técnico) y permisos por módulo, sedes, registro de auditoría de cambios, primera migración de Prisma, Docker y GitHub Actions (lint, pruebas y build en cada PR). Pantalla de inicio de sesión y layout del sistema interno.
+Login con contraseña cifrada (argon2), JWT con refresh token, bloqueo tras 5 intentos, roles (administrador, optometrista, vendedor) y permisos por módulo, sedes, registro de auditoría de cambios, primera migración de Prisma, Docker y GitHub Actions (lint, pruebas y build en cada PR). Pantalla de inicio de sesión y layout del sistema interno.
 
 ### 2. Pacientes, historial clínico y recetas
-Ficha del paciente con DNI y antecedentes, búsqueda rápida, consultas, línea de tiempo, menores con apoderado y consentimiento (Ley 29733). Receta OD/OI con validación de pasos de 0.25 y eje 0 a 180, DIP, adición, tipo de visión, recetas externas, comparación entre recetas e impresión en PDF con el formato de AresVision. Datos clínicos visibles solo para optometrista y administrador.
+Ficha del paciente con DNI y antecedentes, búsqueda rápida, consultas, línea de tiempo, menores con apoderado y consentimiento (Ley 29733). Receta OD/OI con validación de pasos de 0.25 y eje 0 a 180, DIP, adición, tipo de visión, recetas externas, comparación entre recetas e impresión en PDF con el formato de AresVision. Solo el optometrista registra datos clínicos; el vendedor y el administrador los consultan.
 
 ### 3. Inventario de lunas
 Catálogo de calidades (resina antireflex, blue protect, fotomatic blue), variantes por calidad × tipo × esfera × cilindro, grilla de stock con colores, ingresos por compra, salidas por merma o garantía, kardex con saldo, stock mínimo con alertas, inventario físico con ajuste autorizado y costo promedio. Todo movimiento en transacción, sin stock negativo. Pruebas automatizadas obligatorias.

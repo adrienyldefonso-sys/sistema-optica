@@ -6,20 +6,20 @@ Lo que todo módulo nuevo debe usar.
 
 La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ver»; lo vacío está prohibido.
 
-| Módulo | Administrador | Optometrista | Vendedor | Técnico |
-|---|---|---|---|---|
-| Usuarios, sedes, auditoría | gestionar | | | |
-| Pacientes (datos de contacto) | gestionar | gestionar | gestionar | |
-| Clínica (consultas, historial, recetas) | gestionar | gestionar | | |
-| Inventario | gestionar | ver | ver | ver |
-| Ventas | gestionar | | gestionar | |
-| Caja | gestionar | | gestionar | |
-| Órdenes de trabajo | gestionar | ver | gestionar | gestionar |
-| Compras, reportes | gestionar | | | |
+| Módulo | Administrador | Optometrista | Vendedor |
+|---|---|---|---|
+| Usuarios, sedes, auditoría | gestionar | | |
+| Pacientes (datos de contacto) | gestionar | gestionar | gestionar |
+| Clínica (consultas, historial, recetas) | ver | gestionar | ver |
+| Inventario | gestionar | ver | ver |
+| Ventas | gestionar | | gestionar |
+| Caja | gestionar | | gestionar |
+| Órdenes de trabajo | gestionar | ver | gestionar |
+| Compras, reportes | gestionar | | |
 
-`Paciente.antecedentes` es un dato clínico aunque esté en la ficha: la API no debe devolverlo a quien no tiene `clinica`.
+No hay rol de taller: el vendedor también lleva las órdenes de trabajo. Consulta el inventario para confirmar la fecha de entrega al cliente.
 
-El técnico y el vendedor trabajan con las medidas de una orden pero no tienen `clinica`. Los módulos de ventas y órdenes deben entregarles solo las medidas necesarias, no la receta ni el historial.
+`Paciente.antecedentes` es un dato clínico aunque esté en la ficha: modificarlo pide `clinica` en `gestionar`, no solo `pacientes`.
 
 ## En la API
 
