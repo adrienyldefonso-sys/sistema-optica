@@ -47,7 +47,6 @@ export type LunaStock = Medida & {
 
 export type Movimiento = {
   id: string;
-  numero: number;
   fecha: string;
   tipo: TipoMovimiento;
   cantidad: number;
@@ -57,11 +56,14 @@ export type Movimiento = {
   documento: string | null;
   usuario: { nombre: string };
   proveedor: { razonSocial: string } | null;
-  lunaVariante: Medida & {
+  /** Solo en los movimientos de lunas. */
+  lunaVariante?: Medida & {
     id: string;
     tipoVision: TipoVision;
     calidad: { nombre: string };
   };
+  /** Solo en los artículos que se llevan por lote. */
+  lote?: { codigo: string } | null;
 };
 
 export type PaginaMovimientos = {

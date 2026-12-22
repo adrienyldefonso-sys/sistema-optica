@@ -3,13 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { estadoDeError, textos, type Estado } from "@/lib/formularios";
+import { estadoDeError, numero, textos, type Estado } from "@/lib/formularios";
 import { claveMedida, type ConteoDetalle, type TipoVision } from "@/lib/lunas";
 
 type Producto = { calidadId: string; tipoVision: TipoVision };
-
-/** Un campo vacío no es un cero: se envía sin valor y la API lo rechaza si hace falta. */
-const numero = (texto: string) => (texto.trim() === "" ? undefined : Number(texto));
 
 const refrescar = () => revalidatePath("/inventario", "layout");
 

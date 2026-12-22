@@ -9,6 +9,9 @@ export type Estado = {
   valores?: Record<string, string>;
 };
 
+/** Un campo vacío no es un cero: se envía sin valor y la API lo rechaza si hace falta. */
+export const numero = (texto: string) => (texto.trim() === "" ? undefined : Number(texto));
+
 export function textos(datos: FormData, ...campos: string[]) {
   return Object.fromEntries(
     campos.map((campo) => [campo, String(datos.get(campo) ?? "")]),

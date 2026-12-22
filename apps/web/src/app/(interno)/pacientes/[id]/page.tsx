@@ -40,13 +40,21 @@ export default async function Ficha({ params }: PageProps<"/pacientes/[id]">) {
             )}
             {esClinico && (
               <>
-                <Link href={`/pacientes/${id}/recetas/nueva`} className={claseBoton("secundario")}>
+                <Link
+                  href={`/pacientes/${id}/recetas/nueva`}
+                  className={claseBoton("secundario")}
+                >
                   Nueva receta
                 </Link>
                 <Link href={`/pacientes/${id}/consultas/nueva`} className={claseBoton()}>
                   Nueva consulta
                 </Link>
               </>
+            )}
+            {puede(usuario, "ventas", "gestionar") && (
+              <Link href={`/ventas/nueva?pacienteId=${id}`} className={claseBoton()}>
+                Vender
+              </Link>
             )}
           </div>
         }
