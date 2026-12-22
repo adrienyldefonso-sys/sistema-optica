@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Boton } from "@/componentes/ui";
+import { Boton } from "./ui";
 
 /**
- * Comparte la receta con las apps del equipo (WhatsApp, correo). Donde el
+ * Comparte un PDF con las apps del equipo (WhatsApp, correo). Donde el
  * navegador no puede compartir archivos, la descarga.
  */
 export function EnviarPdf({ ruta, nombre }: { ruta: string; nombre: string }) {

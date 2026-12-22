@@ -11,7 +11,7 @@ import { BASES, dioptrias, nombreCompleto, TIPOS_VISION } from "@/lib/clinica";
 import { fechaDia, hoy } from "@/lib/fechas";
 import { exigirPermiso, puede } from "@/lib/usuario";
 import { obtenerReceta } from "../../pacientes/datos";
-import { EnviarPdf } from "./enviar-pdf";
+import { EnviarPdf } from "@/componentes/enviar-pdf";
 
 const mm = (valor: string | null) => (valor === null ? "—" : `${Number(valor)} mm`);
 

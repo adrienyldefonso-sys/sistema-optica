@@ -11,7 +11,7 @@ export const MODULOS: { modulo: Modulo; nombre: string; ruta?: string }[] = [
   { modulo: "ventas", nombre: "Ventas" },
   { modulo: "caja", nombre: "Caja" },
   { modulo: "ordenes", nombre: "Órdenes de trabajo" },
-  { modulo: "compras", nombre: "Compras" },
+  { modulo: "compras", nombre: "Compras", ruta: "/compras" },
   { modulo: "reportes", nombre: "Reportes" },
   { modulo: "usuarios", nombre: "Usuarios", ruta: "/usuarios" },
   { modulo: "sedes", nombre: "Sedes", ruta: "/sedes" },

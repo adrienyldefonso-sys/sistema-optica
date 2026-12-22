@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ClinicaModule } from './clinica/clinica.module.js';
+import { ComprasModule } from './compras/compras.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
 import { PacientesModule } from './pacientes/pacientes.module.js';
 import { PermisosModule } from './permisos/permisos.module.js';
@@ -25,6 +26,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     ClinicaModule,
     InventarioModule,
     ProveedoresModule,
+    ComprasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

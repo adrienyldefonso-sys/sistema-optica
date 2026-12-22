@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function Pestanas({ enlaces }: { enlaces: { nombre: string; ruta: string }[] }) {
+export function Pestanas({
+  enlaces,
+  etiqueta = "Inventario",
+}: {
+  enlaces: { nombre: string; ruta: string }[];
+  etiqueta?: string;
+}) {
   const actual = usePathname();
   // Los detalles (/inventario/lunas/…) pertenecen a la primera pestaña.
   const activa =
@@ -11,7 +17,7 @@ export function Pestanas({ enlaces }: { enlaces: { nombre: string; ruta: string 
     enlaces[0];
   return (
     <nav
-      aria-label="Inventario"
+      aria-label={etiqueta}
       className="mb-6 flex flex-wrap gap-x-1 border-b border-linea print:hidden"
     >
       {enlaces.map((enlace) => (

@@ -104,6 +104,15 @@ enum MetodoPago {
   PLIN
 }
 
+enum EstadoOrdenCompra {
+  BORRADOR // se están eligiendo los productos
+  PENDIENTE // ya se pidió al proveedor
+  PARCIAL
+  RECIBIDA
+  CERRADA // llegó una parte y el resto ya no llegará
+  ANULADA
+}
+
 enum TipoProveedor {
   LABORATORIO
   DISTRIBUIDOR
@@ -118,6 +127,7 @@ model Sede {
   variantes LunaVariante[]
   conteos   ConteoInventario[]
   cajas     Caja[]
+  compras   OrdenCompra[]
 }
 
 model Usuario {
@@ -143,6 +153,9 @@ model Usuario {
   auditorias          Auditoria[]
   conteosCreados      ConteoInventario[]     @relation("ConteoCreado")
   conteosCerrados     ConteoInventario[]     @relation("ConteoCerrado")
+  comprasCreadas      OrdenCompra[]          @relation("CompraCreada")
+  comprasCerradas     OrdenCompra[]          @relation("CompraCerrada")
+  recepciones         Recepcion[]
 }
 
 /// Refresh tokens emitidos (solo su hash SHA-256). Cada uno se usa una vez.
@@ -324,6 +337,7 @@ model LunaVariante {
   costoPromedio Decimal                @default(0) @db.Decimal(12, 4)
   precioVenta   Decimal?               @db.Decimal(10, 2) // null: sin precio definido
   movimientos   MovimientoInventario[]
+  lineasCompra  OrdenCompraLinea[]
 
   @@unique([sedeId, calidadId, tipoVision, esfera, cilindro])
 }
@@ -446,8 +460,83 @@ model Proveedor {
   razonSocial String
   tipo        TipoProveedor
   contacto    String?
+  telefono    String?
+  email       String?
+  direccion   String?
+  activo      Boolean                @default(true)
   ordenes     OrdenTrabajo[]
   movimientos MovimientoInventario[]
+  compras     OrdenCompra[]
+}
+
+/// Pedido a un proveedor. El stock no cambia al pedir, sino con cada Recepcion.
+model OrdenCompra {
+  id            String             @id @default(uuid())
+  numero        Int                @unique @default(autoincrement())
+  sedeId        String
+  sede          Sede               @relation(fields: [sedeId], references: [id])
+  proveedorId   String
+  proveedor     Proveedor          @relation(fields: [proveedorId], references: [id])
+  estado        EstadoOrdenCompra  @default(BORRADOR)
+  fechaEsperada DateTime?          @db.Date
+  observaciones String?
+  creadaPorId   String
+  creadaPor     Usuario            @relation("CompraCreada", fields: [creadaPorId], references: [id])
+  creadaEn      DateTime           @default(now())
+  pedidaEn      DateTime?
+  /// Quien la anuló o la cerró sin recibir todo.
+  cerradaPorId  String?
+  cerradaPor    Usuario?           @relation("CompraCerrada", fields: [cerradaPorId], references: [id], onDelete: Restrict)
+  cerradaEn     DateTime?
+  motivoCierre  String?
+  lineas        OrdenCompraLinea[]
+  recepciones   Recepcion[]
+
+  @@index([sedeId, creadaEn])
+  @@index([proveedorId])
+}
+
+/// `costoUnitario` es lo acordado, con IGV; lo que se cobró queda en la recepción.
+model OrdenCompraLinea {
+  id             String           @id @default(uuid())
+  ordenId        String
+  orden          OrdenCompra      @relation(fields: [ordenId], references: [id])
+  lunaVarianteId String
+  lunaVariante   LunaVariante     @relation(fields: [lunaVarianteId], references: [id])
+  cantidad       Int
+  recibido       Int              @default(0)
+  costoUnitario  Decimal          @db.Decimal(10, 2)
+  recepciones    RecepcionLinea[]
+
+  @@unique([ordenId, lunaVarianteId])
+  @@index([lunaVarianteId])
+}
+
+/// Una entrega del proveedor: cada línea es un INGRESO en el kardex.
+model Recepcion {
+  id        String           @id @default(uuid())
+  ordenId   String
+  orden     OrdenCompra      @relation(fields: [ordenId], references: [id])
+  documento String // factura, boleta o guía
+  usuarioId String
+  usuario   Usuario          @relation(fields: [usuarioId], references: [id])
+  fecha     DateTime         @default(now())
+  lineas    RecepcionLinea[]
+
+  @@index([ordenId])
+}
+
+model RecepcionLinea {
+  id            String           @id @default(uuid())
+  recepcionId   String
+  recepcion     Recepcion        @relation(fields: [recepcionId], references: [id])
+  lineaId       String
+  linea         OrdenCompraLinea @relation(fields: [lineaId], references: [id])
+  cantidad      Int
+  costoUnitario Decimal          @db.Decimal(10, 2)
+
+  @@index([recepcionId])
+  @@index([lineaId])
 }
 
 model OrdenTrabajo {

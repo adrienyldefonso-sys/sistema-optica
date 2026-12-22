@@ -13,7 +13,6 @@ const GESTION = [
   { nombre: "Conteo físico", ruta: "/inventario/conteos" },
   { nombre: "Valorización", ruta: "/inventario/valorizacion" },
   { nombre: "Calidades", ruta: "/inventario/calidades" },
-  { nombre: "Proveedores", ruta: "/inventario/proveedores" },
 ];
 
 export default function LayoutInventario({ children }: LayoutProps<"/inventario">) {
