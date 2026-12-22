@@ -146,6 +146,32 @@ enum TipoMovimientoCaja {
   EGRESO
 }
 
+enum TipoComprobante {
+  BOLETA
+  FACTURA
+  NOTA_CREDITO_BOLETA
+  NOTA_CREDITO_FACTURA
+}
+
+enum EstadoComprobante {
+  PENDIENTE // falta enviarlo, o el envío falló y se reintenta
+  ACEPTADO
+  RECHAZADO // SUNAT lo rechazó: no vale, y su número no se reutiliza
+}
+
+/// En PRUEBA nada llega a SUNAT y la numeración va aparte.
+enum ModoFacturacion {
+  PRUEBA
+  PRODUCCION
+}
+
+enum MotivoNotaCredito {
+  ANULACION // 01
+  ERROR_EN_RUC // 02
+  DEVOLUCION_TOTAL // 06
+  DEVOLUCION_PARCIAL // 07
+}
+
 enum TipoProveedor {
   LABORATORIO
   DISTRIBUIDOR
@@ -161,6 +187,7 @@ model Sede {
   conteos   ConteoInventario[]
   cajas     Caja[]
   compras   OrdenCompra[]
+  series    SerieComprobante[]
   articulos Articulo[]
   ventas    Venta[]
 }
@@ -191,6 +218,7 @@ model Usuario {
   comprasCreadas      OrdenCompra[]          @relation("CompraCreada")
   comprasCerradas     OrdenCompra[]          @relation("CompraCerrada")
   recepciones         Recepcion[]
+  comprobantes        Comprobante[]
   pagos               Pago[]
   devoluciones        Devolucion[]
   cajasAbiertas       Caja[]                 @relation("CajaAbierta")
@@ -555,6 +583,7 @@ model Venta {
   pagos         Pago[]
   ordenes       OrdenTrabajo[]
   devoluciones  Devolucion[]
+  comprobantes  Comprobante[]
 
   @@index([sedeId, estado, fecha])
   @@index([pacienteId, fecha])
@@ -819,4 +848,71 @@ model OrdenEvento {
   fecha     DateTime     @default(now())
 
   @@index([ordenId, fecha])
+}
+
+/// Los datos de la óptica que van en cada comprobante. Una sola fila.
+model DatosFiscales {
+  id              String  @id @default("unico")
+  ruc             String
+  razonSocial     String
+  nombreComercial String?
+  direccion       String
+  ubigeo          String // código INEI de 6 dígitos
+}
+
+/// Numeración correlativa. Cada sede tiene su serie por tipo de comprobante.
+model SerieComprobante {
+  id     String          @id @default(uuid())
+  sedeId String
+  sede   Sede            @relation(fields: [sedeId], references: [id])
+  modo   ModoFacturacion
+  tipo   TipoComprobante
+  serie  String // B001, F001, BC01, FC01
+  ultimo Int             @default(0)
+
+  @@unique([sedeId, modo, tipo])
+  @@unique([modo, serie])
+}
+
+/// Boleta, factura o nota de crédito. Guarda una copia de lo que se declaró: no
+/// cambia aunque después cambien el paciente, la venta o los datos de la óptica.
+model Comprobante {
+  id               String             @id @default(uuid())
+  ventaId          String
+  venta            Venta              @relation(fields: [ventaId], references: [id])
+  modo             ModoFacturacion
+  tipo             TipoComprobante
+  serie            String
+  numero           Int
+  emitidoEn        DateTime           @default(now())
+  usuarioId        String
+  usuario          Usuario            @relation(fields: [usuarioId], references: [id])
+  emisor           Json // DatosFiscales al emitir
+  clienteTipo      String // catálogo 06 de SUNAT: 0 sin documento, 1 DNI, 4 CE, 6 RUC, 7 pasaporte
+  clienteNumero    String
+  clienteNombre    String
+  clienteDireccion String?
+  lineas           Json // ver LineaComprobante
+  gravada          Decimal            @db.Decimal(10, 2)
+  igv              Decimal            @db.Decimal(10, 2)
+  total            Decimal            @db.Decimal(10, 2)
+  /// Solo en notas de crédito: el comprobante que corrigen y por qué.
+  modificaId       String?
+  modifica         Comprobante?       @relation("Notas", fields: [modificaId], references: [id], onDelete: Restrict)
+  motivo           MotivoNotaCredito?
+  notas            Comprobante[]      @relation("Notas")
+  /// Sus notas de crédito suman el total: la venta puede llevar otro comprobante.
+  anulado          Boolean            @default(false)
+  estado           EstadoComprobante  @default(PENDIENTE)
+  intentos         Int                @default(0)
+  proximoIntento   DateTime?
+  mensaje          String? // lo último que respondió SUNAT o el error del envío
+  codigoHash       String?
+  respondidoEn     DateTime?
+
+  @@unique([modo, serie, numero])
+  @@index([ventaId])
+  @@index([modificaId])
+  @@index([estado, proximoIntento])
+  @@index([emitidoEn])
 }
