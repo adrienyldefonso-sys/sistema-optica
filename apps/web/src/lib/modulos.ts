@@ -5,8 +5,8 @@ import type { Modulo } from "./tipos";
  * `ruta`, y aparece en el menú de los roles que tienen el permiso.
  */
 export const MODULOS: { modulo: Modulo; nombre: string; ruta?: string }[] = [
-  { modulo: "pacientes", nombre: "Pacientes" },
-  { modulo: "clinica", nombre: "Historial y recetas" },
+  { modulo: "pacientes", nombre: "Pacientes e historial", ruta: "/pacientes" },
+  { modulo: "clinica", nombre: "Recetas", ruta: "/recetas" },
   { modulo: "inventario", nombre: "Inventario" },
   { modulo: "ventas", nombre: "Ventas" },
   { modulo: "caja", nombre: "Caja" },

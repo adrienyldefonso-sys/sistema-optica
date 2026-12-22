@@ -67,3 +67,7 @@ Aplica las migraciones, crea el administrador y deja la web en `http://localhost
 ## Usuarios, permisos y auditoría
 
 Cómo funcionan y cómo usarlos en un módulo nuevo: [docs/fundaciones.md](docs/fundaciones.md).
+
+## Pacientes, historial y recetas
+
+Reglas del módulo y qué reutilizar desde ventas y órdenes de trabajo: [docs/pacientes-y-recetas.md](docs/pacientes-y-recetas.md).
