@@ -11,14 +11,17 @@ import {
 
 export const POR_PAGINA = 50;
 /** Tope por operación: caben la grilla más grande y una compra de cualquier tamaño real. */
-const MAX_LINEAS = 3500;
+export const MAX_LINEAS = 3500;
 
-const cantidad = z.number().int().min(1).max(10_000);
+export const cantidad = z.number().int().min(1).max(10_000);
+/** Costo por unidad en soles, con IGV. */
+export const costoUnitario = z.number().min(0).max(100_000).multipleOf(0.01);
 const producto = { calidadId: z.uuid(), tipoVision: z.enum(TipoVision) };
 
-const sinRepetir = (lineas: { esfera: number; cilindro: number }[]) =>
+export const sinRepetir = (lineas: { esfera: number; cilindro: number }[]) =>
   new Set(lineas.map(claveMedida)).size === lineas.length;
-const REPETIDA = 'Hay una medida repetida: junta sus cantidades en una línea';
+export const REPETIDA =
+  'Hay una medida repetida: junta sus cantidades en una línea';
 
 // Calidades -------------------------------------------------------------------
 
@@ -79,7 +82,7 @@ export const ingresoSchema = z
             esfera: esferaSchema,
             cilindro: cilindroSchema,
             cantidad,
-            costoUnitario: z.number().min(0).max(100_000).multipleOf(0.01),
+            costoUnitario,
           })
           .transform(aCilindroNegativo),
       )

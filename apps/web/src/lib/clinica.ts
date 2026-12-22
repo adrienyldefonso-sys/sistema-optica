@@ -48,6 +48,7 @@ export const ESTADOS_ORDEN = {
   CONTROL_CALIDAD: "Control de calidad",
   LISTA: "Lista",
   ENTREGADA: "Entregada",
+  ANULADA: "Anulada",
 } as const;
 
 export const CONDICIONES = {

@@ -3,34 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { estadoDeError, textos, type Estado } from "@/lib/formularios";
+import { estadoDeError, numero, textos, type Estado } from "@/lib/formularios";
 import { claveMedida, type ConteoDetalle, type TipoVision } from "@/lib/lunas";
+import { contar, leerRejilla, valoresDe } from "@/lib/rejilla";
 
 type Producto = { calidadId: string; tipoVision: TipoVision };
 
-/** Un campo vacío no es un cero: se envía sin valor y la API lo rechaza si hace falta. */
-const numero = (texto: string) => (texto.trim() === "" ? undefined : Number(texto));
-
 const refrescar = () => revalidatePath("/inventario", "layout");
-
-const contar = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
-
-/** Lo escrito en una RejillaCantidades, por casilla. */
-function leerRejilla(datos: FormData) {
-  return [...datos.entries()].flatMap(([nombre, valor]) => {
-    const medida = /^m:(-?[\d.]+)\/(-?[\d.]+)$/.exec(nombre);
-    if (!medida) return [];
-    return {
-      nombre,
-      texto: String(valor).trim(),
-      esfera: Number(medida[1]),
-      cilindro: Number(medida[2]),
-    };
-  });
-}
-
-const valoresDe = (casillas: ReturnType<typeof leerRejilla>) =>
-  Object.fromEntries(casillas.map((c) => [c.nombre, c.texto]));
 
 export async function registrarIngreso(
   producto: Producto,
@@ -258,18 +237,4 @@ export async function editarCalidad(
   }
   refrescar();
   return { exito: "Cambios guardados." };
-}
-
-export async function crearProveedor(_: Estado, datos: FormData): Promise<Estado> {
-  const valores = textos(datos, "ruc", "razonSocial", "tipo", "contacto");
-  try {
-    await api("/proveedores", {
-      method: "POST",
-      body: { ...valores, contacto: valores.contacto || null },
-    });
-  } catch (error) {
-    return estadoDeError(error, valores);
-  }
-  refrescar();
-  return { exito: "Proveedor creado." };
 }
