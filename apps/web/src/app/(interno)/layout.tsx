@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/componentes/logo";
@@ -6,6 +7,8 @@ import { ROLES } from "@/lib/tipos";
 import { puede, usuarioActual } from "@/lib/usuario";
 import { cerrarSesion } from "./acciones";
 import { Menu } from "./menu";
+
+export const metadata: Metadata = { robots: { index: false } };
 
 export default function LayoutInterno({ children }: LayoutProps<"/">) {
   return (

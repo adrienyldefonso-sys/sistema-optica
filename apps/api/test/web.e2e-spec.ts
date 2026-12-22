@@ -133,7 +133,10 @@ describe('Web pública y recordatorios (e2e)', () => {
     await montura('Retirada', 1, false);
     const { body } = await publico('catalogo').expect(200);
     expect(body.monturas).toHaveLength(1);
-    expect(body.monturas[0]).toMatchObject({ marca: 'Disponible', precio: null });
+    expect(body.monturas[0]).toMatchObject({
+      marca: 'Disponible',
+      precio: null,
+    });
     expect(JSON.stringify(body)).not.toMatch(/costo|stock"/i);
   });
 

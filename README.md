@@ -31,7 +31,7 @@ La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-
 
 ```
 apps/
-  web/   Next.js 16 + Tailwind: sistema interno (y luego la web pública)
+  web/   Next.js 16 + Tailwind: web pública y sistema interno
   api/   NestJS 12 + Prisma 7: API REST
     prisma/schema.prisma   Modelo de datos inicial
 docs/    Requerimientos y plan de trabajo
@@ -75,3 +75,7 @@ Reglas del módulo y qué reutilizar desde ventas y órdenes de trabajo: [docs/p
 ## Inventario de lunas
 
 Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo: [docs/inventario.md](docs/inventario.md).
+
+## Citas, recordatorios y web pública
+
+Reglas de la agenda, modo de prueba de los avisos y qué publica la web: [docs/citas-y-web.md](docs/citas-y-web.md).

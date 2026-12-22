@@ -7,8 +7,18 @@ import {
   type Tokens,
 } from "@/lib/cookies-sesion";
 
-/** Todo lo demás pide sesión. La web pública agrega aquí sus rutas. */
-const PUBLICAS = ["/login"];
+/** Todo lo demás pide sesión. */
+const PUBLICAS = [
+  "/login",
+  "/",
+  "/catalogo",
+  "/reservar",
+  "/pedido",
+  "/privacidad",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/opengraph-image",
+];
 
 type Resultado = Tokens | "rechazado" | "sin-respuesta";
 

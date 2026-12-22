@@ -16,6 +16,9 @@ La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ve
 | Caja | gestionar | | gestionar |
 | Órdenes de trabajo | gestionar | ver | gestionar |
 | Compras, reportes | gestionar | | |
+| Agenda de citas | gestionar | gestionar | gestionar |
+| Recordatorios | gestionar | ver | gestionar |
+| Página web | gestionar | | |
 
 No hay rol de taller: el vendedor también lleva las órdenes de trabajo. Consulta el inventario para confirmar la fecha de entrega al cliente.
 

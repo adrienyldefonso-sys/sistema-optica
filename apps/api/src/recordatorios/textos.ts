@@ -9,12 +9,13 @@ const fechaHora = new Intl.DateTimeFormat('es-PE', {
 
 const primerNombre = (nombre: string) => nombre.trim().split(/\s+/)[0];
 
+// La hora ya termina en punto: «10:00 a. m.».
 export const textoCita = (
   nombre: string,
   inicio: Date,
   direccion: string | null,
 ) =>
-  `Hola, ${primerNombre(nombre)}. Te recordamos tu cita en Óptica Ares Vision: ${fechaHora.format(inicio)}.${
+  `Hola, ${primerNombre(nombre)}. Te recordamos tu cita en Óptica Ares Vision: ${fechaHora.format(inicio)}${
     direccion ? ` Te esperamos en ${direccion}.` : ''
   }`;
 
