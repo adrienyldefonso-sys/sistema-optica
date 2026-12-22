@@ -98,7 +98,7 @@ export function crearVentaPdf(venta: VentaCompleta): Promise<Buffer> {
 
   const total = (nombre: string, monto: string, negrita = false) => {
     reservar(16);
-    linea(nombre, derecha - 230, y, 135, { align: 'right', negrita });
+    linea(nombre, derecha - 290, y, 195, { align: 'right', negrita });
     linea(monto, derecha - 90, y, 85, { align: 'right', negrita });
     y += 16;
   };
@@ -114,7 +114,7 @@ export function crearVentaPdf(venta: VentaCompleta): Promise<Buffer> {
   for (const pago of venta.pagos) {
     const reembolso = pago.monto.lessThan(0);
     total(
-      `${reembolso ? 'Reembolso' : 'Pago'} ${enLima.format(pago.fecha)}, ${METODOS[pago.metodo].toLowerCase()}`,
+      `${reembolso ? 'Reembolso' : 'Pago'} ${enLima.format(pago.fecha)}: ${METODOS[pago.metodo]}`,
       soles(pago.monto),
     );
   }

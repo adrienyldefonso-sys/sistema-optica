@@ -41,4 +41,4 @@ this.prisma.transaccion(async (tx) => {
 
 Si no alcanza el stock responde 409 y no se guarda nada. Una devolución usa `tipo: 'DEVOLUCION'` con cantidad positiva.
 
-Pendiente para ventas: la lista de precios por calidad. `LunaVariante.precioVenta` queda en `null` hasta entonces.
+Los artículos usan `registrarArticulos`, con `articuloId` y, si van por lote, `loteId`. Precios de venta: [ventas-y-ordenes.md](ventas-y-ordenes.md).
