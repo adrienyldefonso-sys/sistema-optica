@@ -9,3 +9,6 @@ export const paginaSchema = z.coerce
 
 export const paginas = (total: number, porPagina: number) =>
   Math.max(1, Math.ceil(total / porPagina));
+
+export const paginaQuery = z.object({ pagina: paginaSchema });
+export type PaginaQuery = z.output<typeof paginaQuery>;

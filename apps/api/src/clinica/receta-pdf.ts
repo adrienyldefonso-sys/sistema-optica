@@ -1,42 +1,27 @@
 import PDFDocument from 'pdfkit';
 import { deFecha, edad } from '../comun/fechas.js';
-import { LOGO } from './logo.js';
+import {
+  aBuffer,
+  dia as fecha,
+  dioptrias,
+  DOCUMENTOS,
+  lienzo,
+  LINEA,
+  MARCA,
+  milimetros,
+  SUAVE,
+  TENUE,
+  TINTA,
+  VISION,
+} from '../comun/pdf.js';
 import type { RecetaCompleta } from './recetas.service.js';
 
-const MARCA = '#0f4c5c';
-const TINTA = '#14262b';
-const TENUE = '#566a70';
-const LINEA = '#d5dede';
-const SUAVE = '#e1edef';
-
-const DOCUMENTOS = {
-  DNI: 'DNI',
-  CARNE_EXTRANJERIA: 'Carné de extranjería',
-  PASAPORTE: 'Pasaporte',
-};
-const VISION = {
-  MONOFOCAL: 'Monofocal',
-  BIFOCAL: 'Bifocal',
-  PROGRESIVO: 'Progresivo',
-  OCUPACIONAL: 'Ocupacional',
-};
 const BASES = {
   SUPERIOR: 'superior',
   INFERIOR: 'inferior',
   INTERNA: 'interna',
   EXTERNA: 'externa',
 };
-
-type Numero = { toNumber(): number } | null;
-
-const dioptrias = (valor: Numero) => {
-  if (valor === null) return '—';
-  const n = valor.toNumber();
-  return `${n > 0 ? '+' : ''}${n.toFixed(2)}`;
-};
-const milimetros = (valor: Numero) =>
-  valor === null ? '—' : `${valor.toNumber()} mm`;
-const fecha = (valor: Date) => deFecha(valor).split('-').reverse().join('/');
 
 /** Receta en una hoja A5 horizontal, para imprimir o enviar. */
 export function crearRecetaPdf(receta: RecetaCompleta): Promise<Buffer> {
@@ -48,72 +33,19 @@ export function crearRecetaPdf(receta: RecetaCompleta): Promise<Buffer> {
     margin: 32,
     info: { Title: `Receta de ${nombre}`, Author: 'Óptica Ares Vision' },
   });
-  const partes: Buffer[] = [];
-  const listo = new Promise<Buffer>((resolver, rechazar) => {
-    doc.on('data', (parte: Buffer) => partes.push(parte));
-    doc.on('end', () => resolver(Buffer.concat(partes)));
-    doc.on('error', rechazar);
-  });
+  const listo = aBuffer(doc);
 
   const izquierda = 32;
   const ancho = doc.page.width - 64;
   const derecha = izquierda + ancho;
 
-  /** Texto de una línea: lo que no cabe se corta con puntos suspensivos. */
-  const linea = (
-    texto: string,
-    x: number,
-    y: number,
-    width: number,
-    { negrita = false, tamano = 10, color = TINTA, align = 'left' } = {},
-  ) =>
-    doc
-      .font(negrita ? 'Helvetica-Bold' : 'Helvetica')
-      .fontSize(tamano)
-      .fillColor(color)
-      .text(texto, x, y, {
-        width,
-        height: tamano * 1.2,
-        ellipsis: true,
-        align: align as 'left' | 'center' | 'right',
-      });
-  const dato = (
-    etiqueta: string,
-    valor: string,
-    x: number,
-    y: number,
-    w: number,
-  ) => {
-    linea(etiqueta, x, y, w, { tamano: 7.5, color: TENUE });
-    linea(valor, x, y + 10, w);
-  };
+  const { linea, dato, encabezado } = lienzo(doc);
 
-  // Encabezado
-  doc
-    .save()
-    .translate(izquierda, 18)
-    .scale(34 / LOGO.alto)
-    .path(LOGO.trazo)
-    .fill(TINTA)
-    .restore();
-  if (optometrista.sede.direccion) {
-    linea(optometrista.sede.direccion, izquierda, 58, 320, {
-      tamano: 8,
-      color: TENUE,
-    });
-  }
-  linea(
+  encabezado(
     receta.externa ? 'Transcripción de receta externa' : 'Receta óptica',
-    derecha - 220,
-    33,
-    220,
-    { negrita: true, tamano: 12, align: 'right' },
+    `Fecha: ${fecha(receta.fecha)}`,
+    optometrista.sede.direccion,
   );
-  linea(`Fecha: ${fecha(receta.fecha)}`, derecha - 220, 50, 220, {
-    tamano: 9,
-    align: 'right',
-  });
-  doc.moveTo(izquierda, 71).lineTo(derecha, 71).lineWidth(1.5).stroke(MARCA);
 
   // Paciente
   const documento = `${DOCUMENTOS[paciente.tipoDocumento]} ${paciente.numeroDocumento}`;
