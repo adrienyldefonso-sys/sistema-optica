@@ -93,6 +93,10 @@ export type Proveedor = {
   razonSocial: string;
   tipo: "LABORATORIO" | "DISTRIBUIDOR";
   contacto: string | null;
+  telefono: string | null;
+  email: string | null;
+  direccion: string | null;
+  activo: boolean;
 };
 
 /** Con signo y dos decimales, como se escriben en una receta: +1.50, 0.00, -2.25. */

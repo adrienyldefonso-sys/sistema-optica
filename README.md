@@ -84,3 +84,7 @@ Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo:
 ## Monturas, ventas, caja y órdenes
 
 El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](docs/ventas-y-ordenes.md).
+
+## Compras, reportes y facturación
+
+Reglas de cada módulo y qué falta para emitir comprobantes reales: [docs/compras-reportes-facturacion.md](docs/compras-reportes-facturacion.md).

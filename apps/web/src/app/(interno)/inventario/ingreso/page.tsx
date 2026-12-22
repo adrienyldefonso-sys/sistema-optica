@@ -21,7 +21,7 @@ export default async function Ingreso({ searchParams }: PageProps<"/inventario/i
       <FormularioIngreso
         key={`${calidad.id}-${tipoVision}`}
         accion={registrarIngreso.bind(null, { calidadId: calidad.id, tipoVision })}
-        proveedores={proveedores}
+        proveedores={proveedores.filter((p) => p.activo)}
         nombre={calidad.nombre}
         {...ejes(calidad, [])}
       />

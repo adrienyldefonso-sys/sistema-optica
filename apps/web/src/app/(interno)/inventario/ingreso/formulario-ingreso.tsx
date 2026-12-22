@@ -47,7 +47,7 @@ export function FormularioIngreso({
               autoComplete="off"
             />
             <Campo
-              etiqueta="Costo por unidad (S/)"
+              etiqueta="Costo por unidad con IGV (S/)"
               ayuda="Si unas medidas costaron distinto, regístralas en otro ingreso."
               name="costoUnitario"
               type="number"
@@ -69,7 +69,7 @@ export function FormularioIngreso({
               Calidades
             </Link>
             . ¿Falta un proveedor? Agrégalo en{" "}
-            <Link href="/inventario/proveedores" className={enlace}>
+            <Link href="/compras/proveedores" className={enlace}>
               Proveedores
             </Link>
             .

@@ -6,12 +6,15 @@ import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CajaModule } from './caja/caja.module.js';
 import { ClinicaModule } from './clinica/clinica.module.js';
+import { ComprasModule } from './compras/compras.module.js';
+import { FacturacionModule } from './facturacion/facturacion.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
 import { OrdenesModule } from './ordenes/ordenes.module.js';
 import { PacientesModule } from './pacientes/pacientes.module.js';
 import { PermisosModule } from './permisos/permisos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProveedoresModule } from './proveedores/proveedores.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 import { SedesModule } from './sedes/sedes.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { VentasModule } from './ventas/ventas.module.js';
@@ -29,6 +32,9 @@ import { VentasModule } from './ventas/ventas.module.js';
     ClinicaModule,
     InventarioModule,
     ProveedoresModule,
+    ComprasModule,
+    ReportesModule,
+    FacturacionModule,
     ArticulosModule,
     CajaModule,
     OrdenesModule,

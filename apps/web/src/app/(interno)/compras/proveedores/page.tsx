@@ -1,4 +1,5 @@
-import { Panel, Tabla, Titulo } from "@/componentes/ui";
+import Link from "next/link";
+import { claseEnlace, Etiqueta, Panel, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
 import type { Proveedor } from "@/lib/lunas";
 import { exigirPermiso } from "@/lib/usuario";
@@ -14,12 +15,17 @@ export default async function Proveedores() {
       {proveedores.length > 0 && (
         <div className="mb-6">
           <Tabla columnas={["Razón social", "RUC", "Tipo", "Contacto"]}>
-            {proveedores.map((proveedor) => (
-              <tr key={proveedor.id}>
-                <td className="font-medium">{proveedor.razonSocial}</td>
-                <td className="tabular-nums">{proveedor.ruc}</td>
-                <td>{proveedor.tipo === "LABORATORIO" ? "Laboratorio" : "Distribuidor"}</td>
-                <td>{proveedor.contacto}</td>
+            {proveedores.map((p) => (
+              <tr key={p.id}>
+                <td>
+                  <Link href={`/compras/proveedores/${p.id}`} className={claseEnlace}>
+                    {p.razonSocial}
+                  </Link>{" "}
+                  {!p.activo && <Etiqueta>Inactivo</Etiqueta>}
+                </td>
+                <td className="tabular-nums">{p.ruc}</td>
+                <td>{p.tipo === "LABORATORIO" ? "Laboratorio" : "Distribuidor"}</td>
+                <td>{[p.contacto, p.telefono, p.email].filter(Boolean).join(" · ")}</td>
               </tr>
             ))}
           </Tabla>

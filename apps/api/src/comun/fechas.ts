@@ -19,3 +19,13 @@ export function unAnioDespues(iso: string) {
   const resto = iso.slice(4) === '-02-29' ? '-02-28' : iso.slice(4);
   return `${anio}${resto}`;
 }
+
+/** Los instantes en que empieza cada día de Lima; `hasta` incluye el día completo. */
+export const inicioEnLima = (iso: string) => new Date(`${iso}T00:00:00-05:00`);
+export const rangoEnLima = (desde: string, hasta: string) => ({
+  inicio: inicioEnLima(desde),
+  fin: inicioEnLima(sumarDias(hasta, 1)),
+});
+
+export const sumarDias = (iso: string, dias: number) =>
+  deFecha(new Date(aFecha(iso).getTime() + dias * 86_400_000));
