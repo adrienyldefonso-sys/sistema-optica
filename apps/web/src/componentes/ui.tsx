@@ -84,12 +84,13 @@ export function Etiqueta({
   tono = "neutro",
   children,
 }: {
-  tono?: "neutro" | "error" | "exito";
+  tono?: "neutro" | "error" | "alerta" | "exito";
   children: ReactNode;
 }) {
   const tonos = {
     neutro: "bg-lienzo text-tenue",
     error: "bg-error-suave text-error",
+    alerta: "bg-alerta-suave text-alerta",
     exito: "bg-exito-suave text-exito",
   };
   return (

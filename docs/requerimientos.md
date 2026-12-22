@@ -125,7 +125,7 @@ Una luna en inventario se identifica por calidad, tipo de visión, esfera, cilin
 
 ## Preguntas abiertas
 
-- Rangos de esfera y cilindro que se manejan en stock por cada calidad.
-- ¿El stock de lunas se cuenta por unidad o por par?
+- Rangos de esfera y cilindro que se manejan en stock por cada calidad. Se configuran en Inventario → Calidades; mientras tanto, esfera -4.00 a +4.00 y cilindro hasta -2.00.
+- Confirmar que el stock de lunas se cuenta por unidad, como quedó en el sistema, y no por par.
 - Proveedor OSE/PSE para la facturación electrónica SUNAT.
 - Validar la problemática con optometrista, vendedor y administrador.

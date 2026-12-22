@@ -67,3 +67,7 @@ Aplica las migraciones, crea el administrador y deja la web en `http://localhost
 ## Usuarios, permisos y auditoría
 
 Cómo funcionan y cómo usarlos en un módulo nuevo: [docs/fundaciones.md](docs/fundaciones.md).
+
+## Inventario de lunas
+
+Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo: [docs/inventario.md](docs/inventario.md).

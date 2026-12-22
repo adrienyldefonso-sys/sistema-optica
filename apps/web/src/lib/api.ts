@@ -37,7 +37,7 @@ export async function apiPublica<T>(
   return (await respuesta.json()) as T;
 }
 
-type Opciones = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+type Opciones = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
 /** Petición a la API a nombre del usuario. Si la sesión ya no vale, lleva a /login. */
 export async function api<T>(ruta: string, opciones?: Opciones): Promise<T> {
