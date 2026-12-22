@@ -2,9 +2,8 @@
 
 import { Formulario } from "@/componentes/formulario";
 import { Campo, Tabla } from "@/componentes/ui";
-import type { LineaCompra } from "@/lib/compras";
+import { producto, type LineaCompra } from "@/lib/compras";
 import type { Estado } from "@/lib/formularios";
-import { textoMedida, TIPOS_VISION } from "@/lib/lunas";
 
 const casilla = "h-11 rounded border border-linea bg-white px-2 text-right";
 
@@ -33,16 +32,37 @@ export function FormularioRecepcion({
             Las cantidades vienen con lo que falta: corrige solo lo que llegó distinto y pon 0 en lo
             que no llegó.
           </p>
-          <Tabla columnas={["Luna", "Falta", "Llegó", "Costo con IGV (S/)"]}>
-            {lineas.map(({ id, cantidad, recibido, costoUnitario, lunaVariante: luna }) => {
-              const nombre = `${luna.calidad.nombre}, ${textoMedida(luna)}`;
+          <Tabla columnas={["Producto", "Falta", "Llegó", "Costo con IGV (S/)"]}>
+            {lineas.map((linea) => {
+              const { id, cantidad, recibido, costoUnitario, articulo } = linea;
+              const { nombre: corto, detalle } = producto(linea);
+              const nombre = `${corto}, ${detalle}`;
               return (
                 <tr key={id} className="tabular-nums">
                   <td>
-                    {textoMedida(luna)}
-                    <span className="block text-sm text-tenue">
-                      {luna.calidad.nombre} · {TIPOS_VISION[luna.tipoVision]}
-                    </span>
+                    {corto}
+                    <span className="block text-sm text-tenue">{detalle}</span>
+                    {articulo?.porLote && (
+                      <span className="mt-2 flex flex-wrap gap-2">
+                        <input
+                          name={`lote:${id}`}
+                          aria-label={`Lote de ${nombre}`}
+                          placeholder="Lote"
+                          maxLength={60}
+                          defaultValue={valores[`lote:${id}`]}
+                          className="h-11 w-32 rounded border border-linea bg-white px-2"
+                        />
+                        <label className="flex items-center gap-2 text-sm text-tenue">
+                          Vence
+                          <input
+                            name={`vence:${id}`}
+                            type="date"
+                            defaultValue={valores[`vence:${id}`]}
+                            className="h-11 rounded border border-linea bg-white px-2 text-tinta"
+                          />
+                        </label>
+                      </span>
+                    )}
                   </td>
                   <td>{cantidad - recibido}</td>
                   <td>

@@ -51,6 +51,26 @@ export const lunasCompraSchema = z.object({
 });
 export type LunasCompraDto = z.infer<typeof lunasCompraSchema>;
 
+/** Pone o cambia artículos en la orden; con cantidad 0 los quita. */
+export const articulosCompraSchema = z.object({
+  lineas: z
+    .array(
+      z.object({
+        articuloId: z.uuid(),
+        cantidad: z.number().int().min(0).max(10_000),
+        costoUnitario,
+      }),
+    )
+    .min(1, 'Escribe la cantidad de al menos un artículo')
+    .max(200),
+});
+export type ArticulosCompraDto = z.infer<typeof articulosCompraSchema>;
+
+export const buscarArticulosSchema = z.object({
+  buscar: z.string().trim().max(100).default(''),
+});
+export type BuscarArticulosDto = z.infer<typeof buscarArticulosSchema>;
+
 export const recepcionSchema = z.object({
   documento: z
     .string()
@@ -58,7 +78,20 @@ export const recepcionSchema = z.object({
     .min(1, 'Escribe el número de factura, boleta o guía')
     .max(60),
   lineas: z
-    .array(z.object({ lineaId: z.uuid(), cantidad, costoUnitario }))
+    .array(
+      z.object({
+        lineaId: z.uuid(),
+        cantidad,
+        costoUnitario,
+        /** Obligatorio en los artículos que se llevan por lote. */
+        lote: z
+          .object({
+            codigo: z.string().trim().min(1).max(60),
+            vence: z.iso.date(),
+          })
+          .nullish(),
+      }),
+    )
     .min(1, 'Escribe la cantidad que llegó de al menos un producto')
     .max(MAX_LINEAS)
     .refine(

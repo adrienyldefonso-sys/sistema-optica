@@ -11,9 +11,9 @@ import {
   Titulo,
 } from "@/componentes/ui";
 import { api } from "@/lib/api";
-import type { CompraDetalle } from "@/lib/compras";
+import { producto, type CompraDetalle } from "@/lib/compras";
 import { fechaDia, fechaHora } from "@/lib/fechas";
-import { type Proveedor, soles, textoMedida, TIPOS_VISION } from "@/lib/lunas";
+import { soles, type Proveedor } from "@/lib/lunas";
 import { noEncontrado } from "@/lib/paginas";
 import { exigirPermiso } from "@/lib/usuario";
 import { cerrarCompra, editarCompra, pedirCompra, recibirCompra } from "../acciones";
@@ -95,16 +95,14 @@ export default async function VerCompra({ params }: PageProps<"/compras/[id]">) 
         <p className="text-tenue">La orden todavía no tiene productos.</p>
       ) : (
         <div className="max-h-[70vh] overflow-auto">
-          <Tabla columnas={["Luna", "Pedido", "Recibido", "Costo con IGV", "Importe"]}>
+          <Tabla columnas={["Producto", "Pedido", "Recibido", "Costo con IGV", "Importe"]}>
             {lineas.map((linea) => {
-              const { lunaVariante: luna } = linea;
+              const { nombre, detalle } = producto(linea);
               return (
                 <tr key={linea.id} className="tabular-nums">
                   <td>
-                    {textoMedida(luna)}
-                    <span className="block text-sm text-tenue">
-                      {luna.calidad.nombre} · {TIPOS_VISION[luna.tipoVision]}
-                    </span>
+                    {nombre}
+                    <span className="block text-sm text-tenue">{detalle}</span>
                   </td>
                   <td>{linea.cantidad}</td>
                   <td>{linea.recibido}</td>
@@ -124,9 +122,12 @@ export default async function VerCompra({ params }: PageProps<"/compras/[id]">) 
         </div>
       )}
       {borrador && (
-        <p className="mt-4">
+        <p className="mt-4 flex flex-wrap gap-3">
           <Link href={`/compras/${compra.id}/lunas`} className={claseBoton("secundario")}>
-            {vacia ? "Elegir lunas" : "Agregar o cambiar lunas"}
+            Agregar o cambiar lunas
+          </Link>
+          <Link href={`/compras/${compra.id}/articulos`} className={claseBoton("secundario")}>
+            Agregar o cambiar monturas y accesorios
           </Link>
         </p>
       )}

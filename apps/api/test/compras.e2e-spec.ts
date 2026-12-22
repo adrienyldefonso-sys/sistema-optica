@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 import { crearApp, sesionDe } from './utilidades.js';
 
 type Http = Awaited<ReturnType<typeof sesionDe>>['http'];
@@ -8,6 +9,7 @@ describe('Compras (e2e)', () => {
   let app: INestApplication<App>;
   let admin: Http;
   let proveedorId: string;
+  let sedeId: string;
   let numero = 0;
 
   const proveedor = {
@@ -18,7 +20,9 @@ describe('Compras (e2e)', () => {
 
   beforeAll(async () => {
     app = await crearApp();
-    admin = (await sesionDe(app, 'ADMINISTRADOR')).http;
+    const sesion = await sesionDe(app, 'ADMINISTRADOR');
+    admin = sesion.http;
+    sedeId = sesion.usuario.sedeId;
     const { body } = await admin
       .post('/api/proveedores')
       .send(proveedor)
@@ -141,7 +145,9 @@ describe('Compras (e2e)', () => {
         }),
       ),
     );
-    expect(respuestas.map((r) => r.status).sort()).toEqual([201, 400, 400]);
+    expect(respuestas.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+      201, 400, 400,
+    ]);
     expect(await stock(producto)).toEqual({ '0': 3 });
   });
 
@@ -185,6 +191,82 @@ describe('Compras (e2e)', () => {
       motivoCierre: 'El proveedor no tiene stock',
       cerradaPor: { nombre: 'Prueba ADMINISTRADOR' },
     });
+  });
+
+  it('compra monturas y artículos por lote junto con las lunas', async () => {
+    const crear = (modelo: string, porLote: boolean) =>
+      app.get(PrismaService).transaccionSistema((tx) =>
+        tx.articulo.create({
+          data: {
+            sedeId,
+            tipo: porLote ? 'LENTE_CONTACTO' : 'MONTURA',
+            marca: 'Vúlcano',
+            modelo,
+            codigoBarras: `${modelo}-${Date.now()}`,
+            porLote,
+            stockMinimo: porLote ? 5 : 0,
+            precio: 100,
+          },
+        }),
+      );
+    const montura = await crear('V100', false);
+    const lente = await crear('Aqua', true);
+
+    const buscar = async (texto: string) =>
+      (
+        await admin
+          .get('/api/compras/articulos')
+          .query({ buscar: texto })
+          .expect(200)
+      ).body.map((a: { id: string }) => a.id);
+    expect(await buscar('vulcano v100')).toEqual([montura.id]);
+    expect(await buscar('')).toEqual([lente.id]); // en su mínimo
+
+    const orden = await nuevaOrden(await nuevaCalidad(), linea(0, 1));
+    const ruta = `/api/compras/${orden.id}`;
+    const poner = (...lineas: [string, number][]) =>
+      admin.put(`${ruta}/articulos`).send({
+        lineas: lineas.map(([articuloId, cantidad]) => ({
+          articuloId,
+          cantidad,
+          costoUnitario: 40,
+        })),
+      });
+    await poner([montura.id, 9], [lente.id, 3]).expect(200);
+    await poner([montura.id, 1], [montura.id, 1]).expect(400);
+    const { body } = await poner([montura.id, 2]).expect(200);
+    expect(body.unidades).toBe(6);
+    const pdf = await admin.get(`${ruta}/pdf`).expect(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    await admin.post(`${ruta}/pedir`).expect(201);
+
+    const recibir = (lote?: object) =>
+      admin.post(`${ruta}/recepciones`).send({
+        documento: 'F9-1',
+        lineas: body.lineas.map((l: any) => ({
+          lineaId: l.id,
+          cantidad: l.cantidad,
+          costoUnitario: 41.5,
+          ...(l.articulo?.porLote && { lote }),
+        })),
+      });
+    const sinLote = await recibir().expect(400);
+    expect(sinLote.body.message).toContain('se lleva por lote');
+    const { body: recibida } = await recibir({
+      codigo: 'L-77',
+      vence: '2028-06-30',
+    }).expect(201);
+    expect(recibida.estado).toBe('RECIBIDA');
+    const guardados = await app.get(PrismaService).articulo.findMany({
+      where: { id: { in: [montura.id, lente.id] } },
+      include: { lotes: true },
+      orderBy: { modelo: 'desc' },
+    });
+    expect(guardados).toMatchObject([
+      { stock: 2, lotes: [] },
+      { stock: 3, lotes: [{ codigo: 'L-77', stock: 3 }] },
+    ]);
+    expect(Number(guardados[0].costoPromedio)).toBe(41.5);
   });
 
   it('sugiere reponer lo que está en su mínimo, sin repetir lo ya pedido', async () => {

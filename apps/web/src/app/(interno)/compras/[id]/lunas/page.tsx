@@ -25,14 +25,14 @@ export default async function LunasDeCompra({
 
   const producto = new URLSearchParams({ calidadId: calidad.id, tipoVision });
   const sugerencias = await api<Sugerencia[]>(`/compras/sugerencias?${producto}`);
-  const pedidas = compra.lineas.filter(
-    ({ lunaVariante: l }) => l.calidadId === calidad.id && l.tipoVision === tipoVision,
+  const pedidas = compra.lineas.flatMap(({ lunaVariante: luna, ...linea }) =>
+    luna?.calidadId === calidad.id && luna.tipoVision === tipoVision ? { ...linea, luna } : [],
   );
   const sugerir = parametros.sugerir === "1";
   const lineas = [
     ...(sugerir ? sugerencias.map((s) => ({ medida: s, cantidad: s.cantidad })) : []),
     // Lo ya escrito en la orden vale más que la sugerencia.
-    ...pedidas.map((l) => ({ medida: l.lunaVariante, cantidad: l.cantidad })),
+    ...pedidas.map((l) => ({ medida: l.luna, cantidad: l.cantidad })),
   ];
   const costo =
     pedidas.at(0)?.costoUnitario ??

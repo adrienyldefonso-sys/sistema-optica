@@ -124,10 +124,13 @@ describe('Historial clínico y recetas (e2e)', () => {
       const venta = await tx.venta.create({
         data: {
           pacienteId,
+          sedeId: vendedor.usuario.sedeId,
           vendedorId: vendedor.usuario.id,
+          validaHasta: new Date(),
+          subtotal: 250,
           total: 250,
+          saldo: 250,
           estado: 'PENDIENTE_PAGO',
-          detalles: [],
         },
       });
       await tx.ordenTrabajo.create({

@@ -113,6 +113,37 @@ export async function ponerLunas(
   redirect(rutaDe(id));
 }
 
+const todos = (datos: FormData) =>
+  Object.fromEntries([...datos.entries()].map(([campo, valor]) => [campo, String(valor).trim()]));
+
+/** Filas con una casilla `cantidad:id` y otra `costo:id`. */
+const leerCantidades = (valores: Record<string, string>) =>
+  Object.entries(valores).flatMap(([campo, cantidad]) => {
+    const id = /^cantidad:(.+)$/.exec(campo)?.[1];
+    return id
+      ? { id, cantidad: Number(cantidad), costoUnitario: numero(valores[`costo:${id}`] ?? "") }
+      : [];
+  });
+
+export async function ponerArticulos(id: string, _: Estado, datos: FormData): Promise<Estado> {
+  const valores = todos(datos);
+  try {
+    await api(`${rutaDe(id)}/articulos`, {
+      method: "PUT",
+      body: {
+        lineas: leerCantidades(valores)
+          // Vacío deja el artículo como estaba; 0 lo quita de la orden.
+          .filter((l) => valores[`cantidad:${l.id}`] !== "")
+          .map(({ id: articuloId, ...linea }) => ({ articuloId, ...linea })),
+      },
+    });
+  } catch (error) {
+    return estadoDeError(error, valores);
+  }
+  refrescar();
+  return { exito: "Guardado en la orden.", valores };
+}
+
 export async function pedirCompra(id: string): Promise<Estado> {
   try {
     await api(`${rutaDe(id)}/pedir`, { method: "POST" });
@@ -124,19 +155,13 @@ export async function pedirCompra(id: string): Promise<Estado> {
 }
 
 export async function recibirCompra(id: string, _: Estado, datos: FormData): Promise<Estado> {
-  const valores = Object.fromEntries(
-    [...datos.entries()].map(([campo, valor]) => [campo, String(valor).trim()]),
-  );
-  const lineas = Object.entries(valores).flatMap(([campo, cantidad]) => {
-    const lineaId = /^cantidad:(.+)$/.exec(campo)?.[1];
-    return lineaId && Number(cantidad) !== 0
-      ? {
-          lineaId,
-          cantidad: Number(cantidad),
-          costoUnitario: numero(valores[`costo:${lineaId}`] ?? ""),
-        }
-      : [];
-  });
+  const valores = todos(datos);
+  const lineas = leerCantidades(valores)
+    .filter((l) => l.cantidad !== 0)
+    .map(({ id: lineaId, ...linea }) => {
+      const [codigo, vence] = [valores[`lote:${lineaId}`], valores[`vence:${lineaId}`]];
+      return { lineaId, ...linea, lote: codigo && vence ? { codigo, vence } : null };
+    });
   try {
     await api(`${rutaDe(id)}/recepciones`, {
       method: "POST",

@@ -30,7 +30,8 @@ CREATE TABLE "OrdenCompra" (
 CREATE TABLE "OrdenCompraLinea" (
     "id" TEXT NOT NULL,
     "ordenId" TEXT NOT NULL,
-    "lunaVarianteId" TEXT NOT NULL,
+    "lunaVarianteId" TEXT,
+    "articuloId" TEXT,
     "cantidad" INTEGER NOT NULL,
     "recibido" INTEGER NOT NULL DEFAULT 0,
     "costoUnitario" DECIMAL(10,2) NOT NULL,
@@ -73,7 +74,13 @@ CREATE INDEX "OrdenCompra_proveedorId_idx" ON "OrdenCompra"("proveedorId");
 CREATE INDEX "OrdenCompraLinea_lunaVarianteId_idx" ON "OrdenCompraLinea"("lunaVarianteId");
 
 -- CreateIndex
+CREATE INDEX "OrdenCompraLinea_articuloId_idx" ON "OrdenCompraLinea"("articuloId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "OrdenCompraLinea_ordenId_lunaVarianteId_key" ON "OrdenCompraLinea"("ordenId", "lunaVarianteId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OrdenCompraLinea_ordenId_articuloId_key" ON "OrdenCompraLinea"("ordenId", "articuloId");
 
 -- CreateIndex
 CREATE INDEX "Recepcion_ordenId_idx" ON "Recepcion"("ordenId");
@@ -103,6 +110,9 @@ ALTER TABLE "OrdenCompraLinea" ADD CONSTRAINT "OrdenCompraLinea_ordenId_fkey" FO
 ALTER TABLE "OrdenCompraLinea" ADD CONSTRAINT "OrdenCompraLinea_lunaVarianteId_fkey" FOREIGN KEY ("lunaVarianteId") REFERENCES "LunaVariante"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "OrdenCompraLinea" ADD CONSTRAINT "OrdenCompraLinea_articuloId_fkey" FOREIGN KEY ("articuloId") REFERENCES "Articulo"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Recepcion" ADD CONSTRAINT "Recepcion_ordenId_fkey" FOREIGN KEY ("ordenId") REFERENCES "OrdenCompra"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -115,9 +125,11 @@ ALTER TABLE "RecepcionLinea" ADD CONSTRAINT "RecepcionLinea_recepcionId_fkey" FO
 ALTER TABLE "RecepcionLinea" ADD CONSTRAINT "RecepcionLinea_lineaId_fkey" FOREIGN KEY ("lineaId") REFERENCES "OrdenCompraLinea"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 
+
 -- Reglas que Prisma no expresa -----------------------------------------------
 
 ALTER TABLE "OrdenCompraLinea"
+  ADD CONSTRAINT "OrdenCompraLinea_un_producto" CHECK (num_nonnulls("lunaVarianteId", "articuloId") = 1),
   ADD CONSTRAINT "OrdenCompraLinea_cantidades" CHECK (
     "cantidad" > 0 AND "recibido" BETWEEN 0 AND "cantidad" AND "costoUnitario" >= 0
   );

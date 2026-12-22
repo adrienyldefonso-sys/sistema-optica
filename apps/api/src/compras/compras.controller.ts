@@ -1,10 +1,23 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import { idSchema } from '../comun/id.js';
 import { type MatrizDto, matrizSchema } from '../inventario/inventario.dto.js';
 import { Permiso } from '../permisos/permiso.decorator.js';
 import {
+  type ArticulosCompraDto,
+  articulosCompraSchema,
+  type BuscarArticulosDto,
+  buscarArticulosSchema,
   type CierreDto,
   cierreSchema,
   type DatosCompraDto,
@@ -16,6 +29,7 @@ import {
   type RecepcionDto,
   recepcionSchema,
 } from './compras.dto.js';
+import { crearOrdenCompraPdf } from './orden-pdf.js';
 import { ComprasService } from './compras.service.js';
 
 /** Órdenes de compra de la sede del usuario (RF-42). */
@@ -42,12 +56,34 @@ export class ComprasController {
   }
 
   @Permiso('compras', 'ver')
+  @Get('articulos')
+  articulos(
+    @CurrentUser() usuario: UsuarioSesion,
+    @Query({ schema: buscarArticulosSchema }) filtros: BuscarArticulosDto,
+  ) {
+    return this.compras.articulos(usuario, filtros);
+  }
+
+  @Permiso('compras', 'ver')
   @Get(':id')
   obtener(
     @CurrentUser() usuario: UsuarioSesion,
     @Param('id', { schema: idSchema }) id: string,
   ) {
     return this.compras.obtener(usuario, id);
+  }
+
+  @Permiso('compras', 'ver')
+  @Get(':id/pdf')
+  async pdf(
+    @CurrentUser() usuario: UsuarioSesion,
+    @Param('id', { schema: idSchema }) id: string,
+  ) {
+    const orden = await this.compras.obtener(usuario, id);
+    return new StreamableFile(await crearOrdenCompraPdf(orden), {
+      type: 'application/pdf',
+      disposition: `inline; filename="orden-de-compra-${orden.numero}.pdf"`,
+    });
   }
 
   @Permiso('compras', 'gestionar')
@@ -77,6 +113,16 @@ export class ComprasController {
     @Body({ schema: lunasCompraSchema }) datos: LunasCompraDto,
   ) {
     return this.compras.ponerLunas(usuario, id, datos);
+  }
+
+  @Permiso('compras', 'gestionar')
+  @Put(':id/articulos')
+  ponerArticulos(
+    @CurrentUser() usuario: UsuarioSesion,
+    @Param('id', { schema: idSchema }) id: string,
+    @Body({ schema: articulosCompraSchema }) datos: ArticulosCompraDto,
+  ) {
+    return this.compras.ponerArticulos(usuario, id, datos);
   }
 
   @Permiso('compras', 'gestionar')

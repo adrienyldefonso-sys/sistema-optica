@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import { aFecha } from '../comun/fechas.js';
+import { palabras } from '../comun/texto.js';
 import { paginas } from '../comun/paginas.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { EstadoOrdenCompra } from '../generated/prisma/enums.js';
@@ -13,6 +14,8 @@ import { KardexService } from '../inventario/kardex.service.js';
 import { claveMedida, textoMedida } from '../inventario/medidas.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import {
+  type ArticulosCompraDto,
+  type BuscarArticulosDto,
   type CierreDto,
   type DatosCompraDto,
   type FiltrosComprasDto,
@@ -23,6 +26,18 @@ import {
 
 /** Estados en los que todavía puede llegar mercadería. */
 const EN_CAMINO: EstadoOrdenCompra[] = ['PENDIENTE', 'PARCIAL'];
+
+const articulo = {
+  id: true,
+  tipo: true,
+  marca: true,
+  modelo: true,
+  color: true,
+  talla: true,
+  graduacion: true,
+  codigoBarras: true,
+  porLote: true,
+} satisfies Prisma.ArticuloSelect;
 
 const cabecera = {
   id: true,
@@ -43,6 +58,33 @@ type Totales = {
   recibidas: number;
   total: string;
 };
+
+export type CompraCompleta = Awaited<ReturnType<ComprasService['obtener']>>;
+
+/** Nombre del producto de una línea, para mensajes y documentos. */
+export function nombreDe({
+  lunaVariante: luna,
+  articulo: a,
+}: {
+  lunaVariante: { esfera: unknown; cilindro: unknown } | null;
+  articulo: {
+    marca: string;
+    modelo: string;
+    color: string | null;
+    talla: string | null;
+    graduacion: string | null;
+  } | null;
+}) {
+  if (a) {
+    return [a.marca, a.modelo, a.color, a.talla, a.graduacion]
+      .filter(Boolean)
+      .join(' ');
+  }
+  return `la luna ${textoMedida({
+    esfera: Number(luna?.esfera),
+    cilindro: Number(luna?.cilindro),
+  })}`;
+}
 
 @Injectable()
 export class ComprasService {
@@ -81,6 +123,7 @@ export class ComprasService {
         where: { id, sedeId },
         select: {
           ...cabecera,
+          sede: { select: { nombre: true, direccion: true } },
           creadaPor: { select: { nombre: true } },
           cerradaPor: { select: { nombre: true } },
           lineas: {
@@ -99,12 +142,16 @@ export class ComprasService {
                   calidad: { select: { nombre: true } },
                 },
               },
+              articulo: { select: articulo },
             },
             orderBy: [
               { lunaVariante: { calidad: { nombre: 'asc' } } },
               { lunaVariante: { tipoVision: 'asc' } },
               { lunaVariante: { esfera: 'desc' } },
               { lunaVariante: { cilindro: 'desc' } },
+              { articulo: { marca: 'asc' } },
+              { articulo: { modelo: 'asc' } },
+              { articulo: { color: 'asc' } },
             ],
           },
           recepciones: {
@@ -189,6 +236,59 @@ export class ComprasService {
     return this.obtener(usuario, id);
   }
 
+  /** Artículos para agregar a una orden; sin búsqueda, los que hay que reponer. */
+  articulos({ sedeId }: UsuarioSesion, { buscar }: BuscarArticulosDto) {
+    const buscadas = palabras(buscar);
+    return this.prisma.articulo.findMany({
+      where: {
+        sedeId,
+        activo: true,
+        ...(buscadas.length > 0
+          ? { AND: buscadas.map((p) => ({ busqueda: { contains: p } })) }
+          : {
+              stockMinimo: { gt: 0 },
+              stock: { lte: this.prisma.articulo.fields.stockMinimo },
+            }),
+      },
+      select: {
+        ...articulo,
+        stock: true,
+        stockMinimo: true,
+        costoPromedio: true,
+      },
+      orderBy: [{ marca: 'asc' }, { modelo: 'asc' }, { color: 'asc' }],
+      take: 100,
+    });
+  }
+
+  async ponerArticulos(
+    usuario: UsuarioSesion,
+    id: string,
+    { lineas }: ArticulosCompraDto,
+  ) {
+    await this.prisma.transaccion(async (tx) => {
+      await this.bloquear(tx, usuario, id, ['BORRADOR']);
+      const ids = [...new Set(lineas.map((l) => l.articuloId))];
+      const articulos = await tx.articulo.count({
+        where: { id: { in: ids }, sedeId: usuario.sedeId, activo: true },
+      });
+      if (articulos !== lineas.length) {
+        throw new BadRequestException(
+          'Un artículo está repetido, inactivo o no es de esta sede',
+        );
+      }
+      await tx.ordenCompraLinea.deleteMany({
+        where: { ordenId: id, articuloId: { in: ids } },
+      });
+      await tx.ordenCompraLinea.createMany({
+        data: lineas
+          .filter((l) => l.cantidad > 0)
+          .map((linea) => ({ ...linea, ordenId: id })),
+      });
+    });
+    return this.obtener(usuario, id);
+  }
+
   /** La orden ya se envió al proveedor: deja de poder editarse. */
   async pedir(usuario: UsuarioSesion, id: string) {
     await this.prisma.transaccion(async (tx) => {
@@ -213,7 +313,7 @@ export class ComprasService {
         (
           await tx.ordenCompraLinea.findMany({
             where: { ordenId: id },
-            include: { lunaVariante: true },
+            include: { lunaVariante: true, articulo: true },
           })
         ).map((l) => [l.id, l]),
       );
@@ -224,17 +324,17 @@ export class ComprasService {
         }
         const falta = linea.cantidad - linea.recibido;
         if (entrega.cantidad > falta) {
-          const { esfera, cilindro } = linea.lunaVariante;
-          const medida = textoMedida({
-            esfera: Number(esfera),
-            cilindro: Number(cilindro),
-          });
           throw new BadRequestException(
-            `De la luna ${medida} faltan ${falta} y escribiste ${entrega.cantidad}: lo que llegó de más regístralo en Inventario, Registrar ingreso`,
+            `De ${nombreDe(linea)} faltan ${falta} y escribiste ${entrega.cantidad}: lo que llegó de más regístralo como un ingreso aparte en Inventario`,
+          );
+        }
+        if (linea.articulo?.porLote && !entrega.lote) {
+          throw new BadRequestException(
+            `${nombreDe(linea)} se lleva por lote: escribe el lote y su vencimiento`,
           );
         }
         linea.recibido += entrega.cantidad;
-        return { ...entrega, lunaVarianteId: linea.lunaVarianteId };
+        return { ...entrega, linea };
       });
 
       await tx.recepcion.create({
@@ -242,7 +342,15 @@ export class ComprasService {
           ordenId: id,
           documento: datos.documento,
           usuarioId: usuario.id,
-          lineas: { createMany: { data: datos.lineas } },
+          lineas: {
+            createMany: {
+              data: recibidas.map((r) => ({
+                lineaId: r.lineaId,
+                cantidad: r.cantidad,
+                costoUnitario: r.costoUnitario,
+              })),
+            },
+          },
         },
       });
       await tx.$executeRaw`
@@ -252,17 +360,36 @@ export class ComprasService {
           ${recibidas.map((r) => r.cantidad)}::int[]
         ) AS r(id, cantidad)
         WHERE l."id" = r.id`;
+      const ingreso = (r: (typeof recibidas)[number]) => ({
+        tipo: 'INGRESO' as const,
+        cantidad: r.cantidad,
+        costoUnitario: r.costoUnitario,
+        proveedorId: orden.proveedorId,
+        documento: datos.documento,
+        motivo: `Orden de compra ${orden.numero}`,
+      });
       await this.kardex.registrar(
         tx,
-        recibidas.map((r) => ({
-          lunaVarianteId: r.lunaVarianteId,
-          tipo: 'INGRESO',
-          cantidad: r.cantidad,
-          costoUnitario: r.costoUnitario,
-          proveedorId: orden.proveedorId,
-          documento: datos.documento,
-          motivo: `Orden de compra ${orden.numero}`,
-        })),
+        recibidas.flatMap((r) =>
+          r.linea.lunaVarianteId
+            ? { ...ingreso(r), lunaVarianteId: r.linea.lunaVarianteId }
+            : [],
+        ),
+      );
+      await this.kardex.registrarArticulos(
+        tx,
+        recibidas.flatMap((r) =>
+          r.linea.articulo
+            ? {
+                ...ingreso(r),
+                articuloId: r.linea.articulo.id,
+                lote:
+                  r.linea.articulo.porLote && r.lote
+                    ? { codigo: r.lote.codigo, vence: aFecha(r.lote.vence) }
+                    : undefined,
+              }
+            : [],
+        ),
       );
       const completa = [...lineas.values()].every(
         (l) => l.recibido === l.cantidad,
