@@ -31,7 +31,12 @@ try {
     await prisma.transaccionSistema(async (tx) => {
       const sede =
         (await tx.sede.findFirst()) ??
-        (await tx.sede.create({ data: { nombre: 'Sede principal' } }));
+        (await tx.sede.create({
+          data: {
+            nombre: 'Sede principal',
+            direccion: 'Av. San Martín (ref. Mercado 10 de Canto Grande)',
+          },
+        }));
       await tx.usuario.create({
         data: {
           nombre: ADMIN_NOMBRE,

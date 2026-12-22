@@ -35,6 +35,32 @@ export function Campo({
   );
 }
 
+export function AreaTexto({
+  etiqueta,
+  ayuda,
+  ...props
+}: ComponentProps<"textarea"> & { etiqueta: string; ayuda?: string }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{etiqueta}</span>
+      <textarea className={`${control} py-2.5`} rows={3} {...props} />
+      {ayuda && <span className="text-sm text-tenue">{ayuda}</span>}
+    </label>
+  );
+}
+
+export function Casilla({
+  etiqueta,
+  ...props
+}: Omit<ComponentProps<"input">, "type"> & { etiqueta: ReactNode }) {
+  return (
+    <label className="flex min-h-11 items-center gap-3">
+      <input type="checkbox" className="size-5 shrink-0 accent-marca" {...props} />
+      <span>{etiqueta}</span>
+    </label>
+  );
+}
+
 export function Seleccion({
   etiqueta,
   opciones,
@@ -138,3 +164,27 @@ export function Tabla({ columnas, children }: { columnas: string[]; children: Re
     </div>
   );
 }
+
+/** Buscador por GET: la búsqueda queda en la dirección y se puede compartir o recargar. */
+export function Buscador({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  return (
+    <form role="search" className="mb-6 flex items-end gap-3">
+      <div className="max-w-md flex-1">
+        <Campo
+          key={valor}
+          etiqueta={etiqueta}
+          name="buscar"
+          type="search"
+          defaultValue={valor}
+          maxLength={100}
+          autoComplete="off"
+        />
+      </div>
+      <Boton type="submit" variante="secundario">
+        Buscar
+      </Boton>
+    </form>
+  );
+}
+
+export const claseEnlace = "font-medium text-marca underline underline-offset-4";

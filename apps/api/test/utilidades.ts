@@ -64,3 +64,17 @@ export async function sesionDe(app: INestApplication<App>, rol: Rol) {
   http.set('Authorization', `Bearer ${accessToken}`);
   return { usuario, accessToken, refreshToken, http };
 }
+
+// Los archivos de pruebas comparten la base: cada uno empieza en otro número.
+let documento = 10_000_000 + Math.floor(Math.random() * 80_000_000);
+
+/** Un paciente adulto válido, con un DNI distinto en cada llamada. */
+export const datosPaciente = (cambios: object = {}) => ({
+  tipoDocumento: 'DNI',
+  numeroDocumento: String(documento++),
+  nombres: 'Ana',
+  apellidos: 'Torres Vega',
+  fechaNacimiento: '1990-05-20',
+  consentimiento: true,
+  ...cambios,
+});

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Logo } from "@/componentes/logo";
 import { Aviso } from "@/componentes/ui";
 import { FormularioLogin } from "./formulario-login";
 
@@ -9,8 +10,8 @@ export default function Login({ searchParams }: PageProps<"/login">) {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-12">
       <header>
-        <p className="text-3xl font-semibold tracking-tight text-marca">AresVision</p>
-        <h1 className="mt-1 text-tenue">Entra con tu cuenta de la óptica</h1>
+        <Logo className="h-16" />
+        <h1 className="mt-4 text-tenue">Entra con tu cuenta de la óptica</h1>
       </header>
       <Suspense fallback={<FormularioLogin />}>
         <Contenido searchParams={searchParams} />

@@ -3,7 +3,9 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuditoriaModule } from './auditoria/auditoria.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ClinicaModule } from './clinica/clinica.module.js';
 import { InventarioModule } from './inventario/inventario.module.js';
+import { PacientesModule } from './pacientes/pacientes.module.js';
 import { PermisosModule } from './permisos/permisos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProveedoresModule } from './proveedores/proveedores.module.js';
@@ -19,6 +21,8 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     UsuariosModule,
     SedesModule,
     AuditoriaModule,
+    PacientesModule,
+    ClinicaModule,
     InventarioModule,
     ProveedoresModule,
   ],

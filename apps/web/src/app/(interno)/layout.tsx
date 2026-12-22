@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Logo } from "@/componentes/logo";
 import { MODULOS } from "@/lib/modulos";
 import { ROLES } from "@/lib/tipos";
 import { puede, usuarioActual } from "@/lib/usuario";
@@ -10,8 +11,8 @@ export default function LayoutInterno({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
       <aside className="flex flex-col gap-3 bg-marca p-3 text-white md:min-h-screen md:w-60 md:shrink-0 md:gap-6 md:p-4">
-        <Link href="/inicio" className="px-3 pt-1 text-xl font-semibold tracking-tight md:pt-3">
-          AresVision
+        <Link href="/inicio" className="self-start px-3 pt-1 md:pt-3">
+          <Logo className="h-9 md:h-11" />
         </Link>
         <Suspense>
           <Lateral />

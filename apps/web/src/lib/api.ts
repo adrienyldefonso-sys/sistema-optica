@@ -18,26 +18,56 @@ export async function apiPublica<T>(
   ruta: string,
   { method = "GET", body, token }: Opciones & { token?: string } = {},
 ): Promise<T> {
+  const respuesta = await pedir(ruta, { method, body, token });
+  if (respuesta.status === 204) return undefined as T;
+  return (await respuesta.json()) as T;
+}
+
+/** `body` se envía como JSON, salvo un `FormData` (archivos), que va tal cual. */
+type Opciones = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+};
+
+async function pedir(ruta: string, { method, body, token }: Opciones & { token?: string }) {
+  const esJson = body !== undefined && !(body instanceof FormData);
   let respuesta: Response;
   try {
     respuesta = await fetch(`${API_URL}/api${ruta}`, {
       method,
       headers: {
-        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(esJson && { "Content-Type": "application/json" }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: esJson ? JSON.stringify(body) : (body as FormData | undefined),
       cache: "no-store",
     });
   } catch {
     throw new ApiError(503, "No hay conexión con el servidor. Intenta de nuevo.");
   }
   if (!respuesta.ok) throw new ApiError(respuesta.status, await mensajeDe(respuesta));
-  if (respuesta.status === 204) return undefined as T;
-  return (await respuesta.json()) as T;
+  return respuesta;
 }
 
-type Opciones = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
+/** Para los `route.ts` que entregan al navegador un archivo guardado en la API. */
+export async function archivoDeApi(ruta: string): Promise<Response> {
+  const token = (await cookies()).get(COOKIE_ACCESO)?.value;
+  try {
+    const { body, headers } = await pedir(ruta, { token });
+    return new Response(body, {
+      headers: {
+        "Content-Type": headers.get("Content-Type") ?? "application/octet-stream",
+        "Content-Disposition": headers.get("Content-Disposition") ?? "attachment",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    if (error.status === 401) redirect("/login?vencida");
+    return new Response(error.message, { status: error.status });
+  }
+}
 
 /** Petición a la API a nombre del usuario. Si la sesión ya no vale, lleva a /login. */
 export async function api<T>(ruta: string, opciones?: Opciones): Promise<T> {
@@ -54,9 +84,14 @@ export async function api<T>(ruta: string, opciones?: Opciones): Promise<T> {
 
 async function mensajeDe(respuesta: Response) {
   if (respuesta.status >= 500) return "El servidor tuvo un problema. Intenta de nuevo.";
+  if (respuesta.status === 413) return "El archivo es demasiado grande.";
   if (respuesta.status === 403) return "No tienes permiso para hacer esto.";
   const cuerpo = (await respuesta.json().catch(() => null)) as {
     message?: string | string[];
   } | null;
-  return [cuerpo?.message ?? "No se pudo completar la operación."].flat().join(". ");
+  // Los mensajes escritos como frase completa se entienden sin el nombre del campo.
+  return [cuerpo?.message ?? "No se pudo completar la operación."]
+    .flat()
+    .map((m) => (m.endsWith(".") ? m.replace(/^[\w.]+: /, "") : `${m}.`))
+    .join(" ");
 }

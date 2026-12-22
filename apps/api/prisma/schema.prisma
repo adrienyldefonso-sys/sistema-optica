@@ -35,6 +35,35 @@ enum TipoVision {
   OCUPACIONAL
 }
 
+enum TipoDocumento {
+  DNI
+  CARNE_EXTRANJERIA
+  PASAPORTE
+}
+
+enum Parentesco {
+  MADRE
+  PADRE
+  TUTOR
+  OTRO
+}
+
+/// Hacia dónde apunta la base del prisma.
+enum BasePrisma {
+  SUPERIOR
+  INFERIOR
+  INTERNA
+  EXTERNA
+}
+
+enum CategoriaArchivo {
+  EXAMEN
+  FOTO
+  RECETA_EXTERNA
+  CONSENTIMIENTO
+  OTRO
+}
+
 enum TipoMovimiento {
   INGRESO
   VENTA
@@ -107,6 +136,8 @@ model Usuario {
   bloqueadoHasta      DateTime?
   ultimoAcceso        DateTime?
   consultas           Consulta[]
+  recetas             Receta[]
+  archivos            Archivo[]
   ventas              Venta[]
   movimientos         MovimientoInventario[]
   auditorias          Auditoria[]
@@ -155,27 +186,35 @@ model Auditoria {
 }
 
 model Paciente {
-  id                  String     @id @default(uuid())
-  dni                 String     @unique
-  nombres             String
-  apellidos           String
-  fechaNacimiento     DateTime?  @db.Date
-  telefono            String?
-  email               String?
-  direccion           String?
-  ocupacion           String?
-  antecedentes        Json?
-  consentimientoDatos Boolean    @default(false) // Ley 29733
-  apoderadoId         String?
-  apoderado           Paciente?  @relation("Apoderado", fields: [apoderadoId], references: [id])
-  menores             Paciente[] @relation("Apoderado")
-  creadoEn            DateTime   @default(now())
-  consultas           Consulta[]
-  recetas             Receta[]
-  ventas              Venta[]
+  id               String        @id @default(uuid())
+  tipoDocumento    TipoDocumento @default(DNI)
+  numeroDocumento  String
+  nombres          String
+  apellidos        String
+  fechaNacimiento  DateTime?     @db.Date // solo falta en apoderados que no son pacientes
+  telefono         String?
+  email            String?
+  direccion        String?
+  ocupacion        String?
+  antecedentes     Json? // dato clínico: ver antecedentesSchema
+  /// Cuándo aceptó el tratamiento de sus datos (Ley 29733); null: no consta.
+  consentimientoEn DateTime?
+  apoderadoId      String?
+  apoderado        Paciente?     @relation("Apoderado", fields: [apoderadoId], references: [id])
+  parentesco       Parentesco?
+  menores          Paciente[]    @relation("Apoderado")
+  creadoEn         DateTime      @default(now())
+  /// Nombre, documento y teléfono sin tildes ni mayúsculas. La escribe un trigger.
+  busqueda         String        @default("")
+  consultas        Consulta[]
+  recetas          Receta[]
+  archivos         Archivo[]
+  ventas           Venta[]
 
+  @@unique([tipoDocumento, numeroDocumento])
   @@index([apellidos, nombres])
-  @@index([telefono])
+  @@index([apoderadoId])
+  @@index([busqueda(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 model Consulta {
@@ -186,33 +225,71 @@ model Consulta {
   optometrista   Usuario  @relation(fields: [optometristaId], references: [id])
   fecha          DateTime @default(now())
   motivo         String
-  agudezaVisual  Json?
+  agudezaVisual  Json? // ver agudezaVisualSchema
+  examen         String?
   diagnostico    String?
   receta         Receta?
+
+  @@index([pacienteId, fecha])
 }
 
+/// El cilindro se guarda siempre negativo: así las recetas se comparan entre sí
+/// y con las medidas del inventario.
 model Receta {
-  id            String         @id @default(uuid())
-  pacienteId    String
-  paciente      Paciente       @relation(fields: [pacienteId], references: [id])
-  consultaId    String?        @unique
-  consulta      Consulta?      @relation(fields: [consultaId], references: [id])
-  externa       Boolean        @default(false)
-  odEsfera      Decimal        @db.Decimal(5, 2)
-  odCilindro    Decimal        @db.Decimal(5, 2)
-  odEje         Int?
-  oiEsfera      Decimal        @db.Decimal(5, 2)
-  oiCilindro    Decimal        @db.Decimal(5, 2)
-  oiEje         Int?
-  adicion       Decimal?       @db.Decimal(4, 2)
-  prisma        Json?
-  dipLejos      Decimal?       @db.Decimal(4, 1)
-  dipCerca      Decimal?       @db.Decimal(4, 1)
-  alturaMontaje Decimal?       @db.Decimal(4, 1)
-  tipoVision    TipoVision
-  vence         DateTime?      @db.Date
-  creadaEn      DateTime       @default(now())
-  ordenes       OrdenTrabajo[]
+  id                  String         @id @default(uuid())
+  pacienteId          String
+  paciente            Paciente       @relation(fields: [pacienteId], references: [id])
+  consultaId          String?        @unique
+  consulta            Consulta?      @relation(fields: [consultaId], references: [id])
+  /// El responsable; en una receta externa, quien la registró.
+  optometristaId      String
+  optometrista        Usuario        @relation(fields: [optometristaId], references: [id])
+  externa             Boolean        @default(false)
+  especialistaExterno String?
+  fecha               DateTime       @db.Date
+  vence               DateTime       @db.Date
+  tipoVision          TipoVision
+  odEsfera            Decimal        @db.Decimal(5, 2)
+  odCilindro          Decimal        @db.Decimal(5, 2)
+  odEje               Int?
+  odAdicion           Decimal?       @db.Decimal(4, 2)
+  odPrisma            Decimal?       @db.Decimal(4, 2)
+  odBase              BasePrisma?
+  odAgudeza           String?
+  oiEsfera            Decimal        @db.Decimal(5, 2)
+  oiCilindro          Decimal        @db.Decimal(5, 2)
+  oiEje               Int?
+  oiAdicion           Decimal?       @db.Decimal(4, 2)
+  oiPrisma            Decimal?       @db.Decimal(4, 2)
+  oiBase              BasePrisma?
+  oiAgudeza           String?
+  dipLejos            Decimal?       @db.Decimal(4, 1)
+  dipCerca            Decimal?       @db.Decimal(4, 1)
+  alturaMontaje       Decimal?       @db.Decimal(4, 1)
+  observaciones       String?
+  creadaEn            DateTime       @default(now())
+  ordenes             OrdenTrabajo[]
+
+  @@index([pacienteId, fecha])
+  @@index([fecha, creadaEn])
+}
+
+/// Adjuntos del historial. El contenido vive en la base para que entre en la
+/// misma copia de seguridad; nunca se lee en los listados.
+model Archivo {
+  id          String           @id @default(uuid())
+  pacienteId  String
+  paciente    Paciente         @relation(fields: [pacienteId], references: [id])
+  categoria   CategoriaArchivo
+  nombre      String
+  tipo        String // MIME, deducido del contenido
+  tamano      Int
+  contenido   Bytes
+  subidoPorId String
+  subidoPor   Usuario          @relation(fields: [subidoPorId], references: [id])
+  subidoEn    DateTime         @default(now())
+
+  @@index([pacienteId, subidoEn])
 }
 
 model CalidadLuna {
