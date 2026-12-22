@@ -125,6 +125,5 @@ Una luna en inventario se identifica por calidad, tipo de visión, esfera, cilin
 
 ## Preguntas abiertas
 
-- Confirmar la esfera en stock: se asumió de -5.50 a +5.50 en las tres calidades.
 - Proveedor OSE/PSE para la facturación electrónica SUNAT.
 - Validar la problemática con optometrista, vendedor y administrador.
