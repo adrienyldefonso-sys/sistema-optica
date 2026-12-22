@@ -39,6 +39,14 @@ const FLUJO: EstadoOrden[] = [
   "ENTREGADA",
 ];
 
+const AVANZAR: Partial<Record<EstadoOrden, string>> = {
+  EN_LABORATORIO: "Enviar al laboratorio",
+  EN_MONTAJE: "Empezar el montaje",
+  CONTROL_CALIDAD: "Pasar a control de calidad",
+  LISTA: "Marcar como lista",
+  ENTREGADA: "Entregar al cliente",
+};
+
 export default async function VerOrden({ params }: PageProps<"/ordenes/[id]">) {
   const { id } = await params;
   const usuario = await exigirPermiso("ordenes");
@@ -165,8 +173,8 @@ export default async function VerOrden({ params }: PageProps<"/ordenes/[id]">) {
                   accion={cambiarEstado.bind(null, orden.id, estado)}
                   enviar={
                     FLUJO.indexOf(estado) < FLUJO.indexOf(orden.estado)
-                      ? `Regresar a ${ESTADOS_ORDEN[estado].toLowerCase()}`
-                      : `Pasar a ${ESTADOS_ORDEN[estado].toLowerCase()}`
+                      ? `Regresar a «${ESTADOS_ORDEN[estado]}»`
+                      : (AVANZAR[estado] ?? ESTADOS_ORDEN[estado])
                   }
                   variante={i === 0 ? "primario" : "secundario"}
                 >

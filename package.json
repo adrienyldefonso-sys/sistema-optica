@@ -14,6 +14,7 @@
     "db:migrate": "pnpm --filter @aresvision/api prisma:migrate",
     "db:generate": "pnpm --filter @aresvision/api prisma:generate",
     "test:e2e": "pnpm --filter @aresvision/api test:e2e",
-    "db:seed": "pnpm --filter @aresvision/api db:seed"
+    "db:seed": "pnpm --filter @aresvision/api db:seed",
+    "db:demo": "pnpm --filter @aresvision/api db:demo"
   }
 }

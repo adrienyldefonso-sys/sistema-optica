@@ -50,10 +50,13 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm db:up          # PostgreSQL en localhost:5432
 pnpm db:migrate     # crea las tablas
 pnpm db:seed        # crea la sede principal y el primer administrador
+pnpm db:demo        # opcional: datos ficticios para probar
 pnpm dev            # web en http://localhost:3000, API en http://localhost:4000/api/docs
 ```
 
 Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta última usa la base `aresvision_test`, que borra y crea sola.
+
+`pnpm db:demo` carga pacientes, recetas, stock, precios, ventas y citas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
 
 ### Todo en Docker
 
@@ -61,6 +64,8 @@ Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta �
 cp .env.example .env    # completa los valores
 docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
 ```
+
+Para cargar los datos ficticios, agrega `run --rm migrar node dist/demo.js` a los mismos `-f`.
 
 Aplica las migraciones, crea el administrador y deja la web en `http://localhost:3000`. Para usarla desde otros equipos va detrás de un proxy con HTTPS: sin HTTPS los navegadores rechazan las cookies de sesión.
 
@@ -75,6 +80,10 @@ Reglas del módulo y qué reutilizar desde ventas y órdenes de trabajo: [docs/p
 ## Inventario de lunas
 
 Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo: [docs/inventario.md](docs/inventario.md).
+
+## Monturas, ventas, caja y órdenes
+
+El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](docs/ventas-y-ordenes.md).
 
 ## Citas, recordatorios y web pública
 
