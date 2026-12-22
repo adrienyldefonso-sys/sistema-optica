@@ -87,8 +87,11 @@ export class InventarioService {
           calidad,
           stockOd,
           stockOi,
-          // Con la misma medida en ambos ojos hacen falta dos unidades.
-          enStock: iguales ? stockOd >= 2 : stockOd >= 1 && stockOi >= 1,
+          // Los multifocales se piden al laboratorio, como al vender. Con la
+          // misma medida en ambos ojos hacen falta dos unidades.
+          enStock:
+            tipoVision === 'MONOFOCAL' &&
+            (iguales ? stockOd >= 2 : stockOd >= 1 && stockOi >= 1),
         };
       }),
     };
