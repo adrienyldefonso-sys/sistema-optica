@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 /** Piezas básicas. Alto mínimo de 44 px para usarse en pantalla táctil (RNF-10). */
@@ -111,12 +110,13 @@ export function Etiqueta({
   tono = "neutro",
   children,
 }: {
-  tono?: "neutro" | "error" | "exito";
+  tono?: "neutro" | "error" | "alerta" | "exito";
   children: ReactNode;
 }) {
   const tonos = {
     neutro: "bg-lienzo text-tenue",
     error: "bg-error-suave text-error",
+    alerta: "bg-alerta-suave text-alerta",
     exito: "bg-exito-suave text-exito",
   };
   return (
@@ -184,39 +184,6 @@ export function Buscador({ etiqueta, valor }: { etiqueta: string; valor: string 
         Buscar
       </Boton>
     </form>
-  );
-}
-
-export function Paginas({
-  pagina,
-  paginas,
-  total,
-  nombre,
-  irA,
-}: {
-  pagina: number;
-  paginas: number;
-  total: number;
-  nombre: [singular: string, plural: string];
-  irA: (pagina: number) => string;
-}) {
-  return (
-    <nav aria-label="Páginas" className="mt-4 flex flex-wrap items-center gap-4">
-      {pagina > 1 && (
-        <Link href={irA(pagina - 1)} className={claseBoton("secundario")}>
-          Anterior
-        </Link>
-      )}
-      <span className="text-sm text-tenue">
-        {total} {nombre[total === 1 ? 0 : 1]}
-        {paginas > 1 && `, página ${pagina} de ${paginas}`}
-      </span>
-      {pagina < paginas && (
-        <Link href={irA(pagina + 1)} className={claseBoton("secundario")}>
-          Siguiente
-        </Link>
-      )}
-    </nav>
   );
 }
 

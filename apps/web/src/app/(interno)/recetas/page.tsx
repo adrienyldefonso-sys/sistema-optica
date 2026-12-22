@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Buscador, claseEnlace, Etiqueta, Paginas, Tabla, Titulo } from "@/componentes/ui";
+import { Paginacion } from "@/componentes/paginacion";
+import { Buscador, claseEnlace, Etiqueta, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
 import { documento, type Receta, resumenOjo, TIPOS_VISION } from "@/lib/clinica";
 import { fechaDia } from "@/lib/fechas";
@@ -49,7 +50,7 @@ export default async function Recetas({ searchParams }: PageProps<"/recetas">) {
               </tr>
             ))}
           </Tabla>
-          <Paginas
+          <Paginacion
             {...{ pagina, paginas, total }}
             nombre={["receta", "recetas"]}
             irA={(n) => `/recetas?${consulta(n)}`}

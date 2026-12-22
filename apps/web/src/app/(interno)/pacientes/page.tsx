@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Buscador, claseBoton, claseEnlace, Paginas, Tabla, Titulo } from "@/componentes/ui";
+import { Paginacion } from "@/componentes/paginacion";
+import { Buscador, claseBoton, claseEnlace, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
 import { documento, type PacienteEnLista } from "@/lib/clinica";
 import { edad } from "@/lib/fechas";
@@ -48,9 +49,11 @@ export default async function Pacientes({ searchParams }: PageProps<"/pacientes"
               </tr>
             ))}
           </Tabla>
-          <Paginas
+          <Paginacion
             {...{ pagina, paginas, total }}
             nombre={["paciente", "pacientes"]}
+            anterior="Anterior"
+            siguiente="Siguiente"
             irA={(n) => `/pacientes?${consulta(n)}`}
           />
         </>

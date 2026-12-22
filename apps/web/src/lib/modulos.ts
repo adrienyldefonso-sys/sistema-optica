@@ -7,7 +7,7 @@ import type { Modulo } from "./tipos";
 export const MODULOS: { modulo: Modulo; nombre: string; ruta?: string }[] = [
   { modulo: "pacientes", nombre: "Pacientes e historial", ruta: "/pacientes" },
   { modulo: "clinica", nombre: "Recetas", ruta: "/recetas" },
-  { modulo: "inventario", nombre: "Inventario" },
+  { modulo: "inventario", nombre: "Inventario", ruta: "/inventario" },
   { modulo: "ventas", nombre: "Ventas" },
   { modulo: "caja", nombre: "Caja" },
   { modulo: "ordenes", nombre: "Órdenes de trabajo" },

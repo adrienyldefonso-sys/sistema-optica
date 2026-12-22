@@ -9,7 +9,7 @@ import { Menu } from "./menu";
 export default function LayoutInterno({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col md:flex-row">
-      <aside className="flex flex-col gap-3 bg-marca p-3 text-white md:min-h-screen md:w-60 md:gap-6 md:p-4">
+      <aside className="flex flex-col gap-3 bg-marca p-3 text-white md:min-h-screen md:w-60 md:shrink-0 md:gap-6 md:p-4">
         <Link href="/inicio" className="px-3 pt-1 text-xl font-semibold tracking-tight md:pt-3">
           AresVision
         </Link>
@@ -17,7 +17,7 @@ export default function LayoutInterno({ children }: LayoutProps<"/">) {
           <Lateral />
         </Suspense>
       </aside>
-      <main className="w-full max-w-6xl flex-1 p-4 md:p-8">
+      <main className="w-full max-w-6xl min-w-0 flex-1 p-4 md:p-8">
         <Suspense fallback={<p className="text-tenue">Cargando…</p>}>{children}</Suspense>
       </main>
     </div>

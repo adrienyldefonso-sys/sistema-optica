@@ -68,8 +68,16 @@ enum TipoMovimiento {
   INGRESO
   VENTA
   MERMA
+  ROTURA // al montar o biselar
+  GARANTIA // se repone una luna ya entregada
   AJUSTE
   DEVOLUCION
+}
+
+enum EstadoConteo {
+  ABIERTO
+  APLICADO
+  ANULADO
 }
 
 enum EstadoOrden {
@@ -102,12 +110,13 @@ enum TipoProveedor {
 }
 
 model Sede {
-  id        String         @id @default(uuid())
+  id        String             @id @default(uuid())
   nombre    String
   direccion String?
-  activa    Boolean        @default(true)
+  activa    Boolean            @default(true)
   usuarios  Usuario[]
   variantes LunaVariante[]
+  conteos   ConteoInventario[]
   cajas     Caja[]
 }
 
@@ -132,6 +141,8 @@ model Usuario {
   ventas              Venta[]
   movimientos         MovimientoInventario[]
   auditorias          Auditoria[]
+  conteosCreados      ConteoInventario[]     @relation("ConteoCreado")
+  conteosCerrados     ConteoInventario[]     @relation("ConteoCerrado")
 }
 
 /// Refresh tokens emitidos (solo su hash SHA-256). Cada uno se usa una vez.
@@ -282,16 +293,23 @@ model Archivo {
 }
 
 model CalidadLuna {
-  id           String         @id @default(uuid())
-  nombre       String         @unique // resina antireflex, blue protect, fotomatic blue
+  id           String             @id @default(uuid())
+  nombre       String             @unique // resina antireflex, blue protect, fotomatic blue
   material     String?
-  indice       Decimal?       @db.Decimal(4, 2)
+  indice       Decimal?           @db.Decimal(4, 2)
   tratamientos String[]
-  activa       Boolean        @default(true)
+  /// Medidas que se manejan en stock: definen la grilla. Las demás van a laboratorio.
+  esferaMin    Decimal            @default(-4) @db.Decimal(5, 2)
+  esferaMax    Decimal            @default(4) @db.Decimal(5, 2)
+  cilindroMin  Decimal            @default(-2) @db.Decimal(5, 2)
+  activa       Boolean            @default(true)
   variantes    LunaVariante[]
+  conteos      ConteoInventario[]
 }
 
 /// Cada combinación calidad × tipo × esfera × cilindro es un producto de stock propio.
+/// Se cuenta por unidad (no por par) y el cilindro se guarda siempre negativo o cero.
+/// `stockActual` y `costoPromedio` solo los cambia KardexService.
 model LunaVariante {
   id            String                 @id @default(uuid())
   calidadId     String
@@ -303,31 +321,69 @@ model LunaVariante {
   cilindro      Decimal                @db.Decimal(5, 2)
   stockActual   Int                    @default(0)
   stockMinimo   Int                    @default(0)
-  costoPromedio Decimal                @default(0) @db.Decimal(10, 2)
-  precioVenta   Decimal                @db.Decimal(10, 2)
+  costoPromedio Decimal                @default(0) @db.Decimal(12, 4)
+  precioVenta   Decimal?               @db.Decimal(10, 2) // null: sin precio definido
   movimientos   MovimientoInventario[]
 
   @@unique([sedeId, calidadId, tipoVision, esfera, cilindro])
 }
 
+/// Kardex, de solo inserción: un trigger impide modificar o borrar filas.
 model MovimientoInventario {
   id             String         @id @default(uuid())
+  numero         Int            @unique @default(autoincrement()) // orden del kardex
   lunaVarianteId String?
-  lunaVariante   LunaVariante?  @relation(fields: [lunaVarianteId], references: [id])
+  lunaVariante   LunaVariante?  @relation(fields: [lunaVarianteId], references: [id], onDelete: Restrict)
   monturaId      String?
-  montura        Montura?       @relation(fields: [monturaId], references: [id])
+  montura        Montura?       @relation(fields: [monturaId], references: [id], onDelete: Restrict)
   tipo           TipoMovimiento
   cantidad       Int // positivo entra, negativo sale
-  costoUnitario  Decimal?       @db.Decimal(10, 2)
+  costoUnitario  Decimal?       @db.Decimal(12, 4)
   saldo          Int
   motivo         String?
   documento      String?
+  proveedorId    String?
+  proveedor      Proveedor?     @relation(fields: [proveedorId], references: [id], onDelete: Restrict)
   usuarioId      String
   usuario        Usuario        @relation(fields: [usuarioId], references: [id])
   fecha          DateTime       @default(now())
 
-  @@index([lunaVarianteId, fecha])
-  @@index([monturaId, fecha])
+  @@index([lunaVarianteId, numero])
+  @@index([monturaId, numero])
+  @@index([fecha])
+}
+
+/// Inventario físico de una calidad y tipo. El stock no cambia hasta que se
+/// autoriza: ahí cada diferencia pasa al kardex como AJUSTE.
+model ConteoInventario {
+  id           String        @id @default(uuid())
+  sedeId       String
+  sede         Sede          @relation(fields: [sedeId], references: [id])
+  calidadId    String
+  calidad      CalidadLuna   @relation(fields: [calidadId], references: [id])
+  tipoVision   TipoVision
+  estado       EstadoConteo  @default(ABIERTO)
+  creadoPorId  String
+  creadoPor    Usuario       @relation("ConteoCreado", fields: [creadoPorId], references: [id])
+  creadoEn     DateTime      @default(now())
+  cerradoPorId String? // quien autorizó el ajuste o anuló el conteo
+  cerradoPor   Usuario?      @relation("ConteoCerrado", fields: [cerradoPorId], references: [id], onDelete: Restrict)
+  cerradoEn    DateTime?
+  lineas       ConteoLinea[]
+
+  @@index([sedeId, creadoEn])
+}
+
+model ConteoLinea {
+  id           String           @id @default(uuid())
+  conteoId     String
+  conteo       ConteoInventario @relation(fields: [conteoId], references: [id])
+  esfera       Decimal          @db.Decimal(5, 2)
+  cilindro     Decimal          @db.Decimal(5, 2)
+  stockSistema Int // lo que decía el sistema cuando se contó
+  contado      Int
+
+  @@unique([conteoId, esfera, cilindro])
 }
 
 model Montura {
@@ -385,12 +441,13 @@ model Pago {
 }
 
 model Proveedor {
-  id          String         @id @default(uuid())
-  ruc         String         @unique
+  id          String                 @id @default(uuid())
+  ruc         String                 @unique
   razonSocial String
   tipo        TipoProveedor
   contacto    String?
   ordenes     OrdenTrabajo[]
+  movimientos MovimientoInventario[]
 }
 
 model OrdenTrabajo {
