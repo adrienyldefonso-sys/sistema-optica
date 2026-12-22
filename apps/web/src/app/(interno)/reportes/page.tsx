@@ -10,8 +10,10 @@ import { exigirPermiso } from "@/lib/usuario";
 import { completarDias, leerPeriodo, SelectorPeriodo } from "./periodo";
 
 export default async function Ventas({ searchParams }: PageProps<"/reportes">) {
-  const periodo = leerPeriodo(await searchParams);
+  const parametros = await searchParams;
+  // Va antes de leer la fecha de hoy: Next no la admite hasta que hay una petición.
   await exigirPermiso("reportes");
+  const periodo = leerPeriodo(parametros);
   const { resumen, porDia, porVendedor, porProducto, porMetodo } = await api<ReporteVentas>(
     `/reportes/ventas?${new URLSearchParams(periodo)}`,
   );

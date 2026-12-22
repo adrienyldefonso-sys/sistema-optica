@@ -61,7 +61,7 @@ export const articulosCompraSchema = z.object({
         costoUnitario,
       }),
     )
-    .min(1, 'Escribe la cantidad de al menos un artículo')
+    .min(1, 'Escribe la cantidad de al menos un artículo.')
     .max(200),
 });
 export type ArticulosCompraDto = z.infer<typeof articulosCompraSchema>;
@@ -75,7 +75,7 @@ export const recepcionSchema = z.object({
   documento: z
     .string()
     .trim()
-    .min(1, 'Escribe el número de factura, boleta o guía')
+    .min(1, 'Escribe el número de factura, boleta o guía.')
     .max(60),
   lineas: z
     .array(
@@ -92,16 +92,16 @@ export const recepcionSchema = z.object({
           .nullish(),
       }),
     )
-    .min(1, 'Escribe la cantidad que llegó de al menos un producto')
+    .min(1, 'Escribe la cantidad que llegó de al menos un producto.')
     .max(MAX_LINEAS)
     .refine(
       (lineas) => new Set(lineas.map((l) => l.lineaId)).size === lineas.length,
-      'Hay un producto repetido en la recepción',
+      'Hay un producto repetido en la recepción.',
     ),
 });
 export type RecepcionDto = z.infer<typeof recepcionSchema>;
 
 export const cierreSchema = z.object({
-  motivo: z.string().trim().min(3, 'Escribe el motivo').max(200),
+  motivo: z.string().trim().min(3, 'Escribe el motivo.').max(200),
 });
 export type CierreDto = z.infer<typeof cierreSchema>;

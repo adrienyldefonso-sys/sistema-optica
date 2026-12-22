@@ -75,3 +75,7 @@ Reglas del módulo y qué reutilizar desde ventas y órdenes de trabajo: [docs/p
 ## Inventario de lunas
 
 Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo: [docs/inventario.md](docs/inventario.md).
+
+## Compras, reportes y facturación
+
+Reglas de cada módulo y qué falta para emitir comprobantes reales: [docs/compras-reportes-facturacion.md](docs/compras-reportes-facturacion.md).

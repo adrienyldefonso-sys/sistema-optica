@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { claseBoton, claseEnlace, Titulo } from "@/componentes/ui";
+import { Aviso, claseBoton, claseEnlace, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
 import type { CompraDetalle, Sugerencia } from "@/lib/compras";
-import { claveMedida, ejes } from "@/lib/lunas";
+import { claveMedida, ejes, textoMedida } from "@/lib/lunas";
 import { noEncontrado } from "@/lib/paginas";
 import { exigirPermiso } from "@/lib/usuario";
 import { leerSeleccion, SelectorLuna, SinCalidades } from "../../../inventario/seleccion";
@@ -59,6 +59,16 @@ export default async function LunasDeCompra({
             Llenar con lo que falta
           </Link>
         </p>
+      )}
+      {sugerir && sugerencias.length > 0 && (
+        <div className="mb-6">
+          <Aviso tipo="exito">
+            Se {sugerencias.length === 1 ? "llenó 1 medida" : `llenaron ${sugerencias.length} medidas`}{" "}
+            con {sugerencias.reduce((suma, s) => suma + s.cantidad, 0)} unidades, para quedar con el
+            doble del mínimo: {sugerencias.slice(0, 12).map(textoMedida).join(" · ")}
+            {sugerencias.length > 12 && " y otras"}. Corrige lo que quieras y guarda.
+          </Aviso>
+        </div>
       )}
       <p className="mb-4">
         Escribe cuántas unidades de <strong>{calidad.nombre}</strong> pedirás en cada medida. Se

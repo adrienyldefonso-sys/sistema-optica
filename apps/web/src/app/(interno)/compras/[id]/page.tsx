@@ -3,7 +3,6 @@ import { EnviarPdf } from "@/componentes/enviar-pdf";
 import { Formulario } from "@/componentes/formulario";
 import {
   Aviso,
-  Campo,
   claseBoton,
   claseEnlace,
   Panel,
@@ -19,6 +18,7 @@ import { exigirPermiso } from "@/lib/usuario";
 import { cerrarCompra, editarCompra, pedirCompra, recibirCompra } from "../acciones";
 import { FormularioCompra } from "../formulario-compra";
 import { EstadoCompra } from "../tabla-compras";
+import { FormularioCierre } from "./formulario-cierre";
 import { FormularioRecepcion } from "./formulario-recepcion";
 
 export default async function VerCompra({ params }: PageProps<"/compras/[id]">) {
@@ -178,23 +178,10 @@ export default async function VerCompra({ params }: PageProps<"/compras/[id]">) 
                 ? "Úsalo si lo que falta ya no llegará. Lo recibido se queda en el stock."
                 : "El stock no cambia."}
             </p>
-            <Formulario
+            <FormularioCierre
               accion={cerrarCompra.bind(null, compra.id)}
               enviar={estado === "PARCIAL" ? "Cerrar orden" : "Anular orden"}
-              variante="secundario"
-            >
-              {(valores) => (
-                <Campo
-                  etiqueta="Motivo"
-                  name="motivo"
-                  defaultValue={valores.motivo}
-                  minLength={3}
-                  maxLength={200}
-                  autoComplete="off"
-                  required
-                />
-              )}
-            </Formulario>
+            />
           </Panel>
         </div>
       )}

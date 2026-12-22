@@ -17,6 +17,8 @@ La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ve
 | Órdenes de trabajo | gestionar | ver | gestionar |
 | Compras, reportes | gestionar | | |
 
+La facturación usa los permisos de ventas; los datos fiscales de la óptica, el de sedes.
+
 No hay rol de taller: el vendedor también lleva las órdenes de trabajo. Consulta el inventario para confirmar la fecha de entrega al cliente.
 
 `Paciente.antecedentes` es un dato clínico aunque esté en la ficha: modificarlo pide `clinica` en `gestionar`, no solo `pacientes`.

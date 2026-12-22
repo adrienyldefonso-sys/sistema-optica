@@ -7,13 +7,13 @@ export const crearProveedorSchema = z.object({
   ruc: z
     .string()
     .trim()
-    .refine(rucValido, 'El RUC no es válido: revisa sus 11 dígitos'),
+    .refine(rucValido, 'El RUC no es válido: revisa sus 11 dígitos.'),
   razonSocial: z.string().trim().min(2).max(160),
   tipo: z.enum(TipoProveedor),
   contacto: textoOpcional(160),
   telefono: textoOpcional(40),
   email: z
-    .union([z.literal(''), z.email('El correo no es válido')])
+    .union([z.literal(''), z.email('El correo no es válido.')])
     .nullish()
     .transform((v) => v || null),
   direccion: textoOpcional(200),

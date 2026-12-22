@@ -6,8 +6,10 @@ import { exigirPermiso } from "@/lib/usuario";
 import { leerPeriodo, SelectorPeriodo } from "../periodo";
 
 export default async function Margen({ searchParams }: PageProps<"/reportes/margen">) {
-  const periodo = leerPeriodo(await searchParams);
+  const parametros = await searchParams;
+  // Va antes de leer la fecha de hoy: Next no la admite hasta que hay una petición.
   await exigirPermiso("reportes");
+  const periodo = leerPeriodo(parametros);
   const { calidades } = await api<ReporteMargen>(
     `/reportes/margen?${new URLSearchParams(periodo)}`,
   );

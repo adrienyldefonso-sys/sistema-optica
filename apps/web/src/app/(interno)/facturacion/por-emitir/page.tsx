@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { claseEnlace, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
-import { numeroComprobante } from "@/lib/facturacion";
+import { numeroComprobante, numeroVenta } from "@/lib/facturacion";
 import { fechaHora } from "@/lib/fechas";
 import { soles } from "@/lib/lunas";
 import { exigirPermiso } from "@/lib/usuario";
@@ -56,7 +56,7 @@ export default async function Pendientes() {
           <Tabla columnas={["Venta", "Fecha", "Cliente", "Importe", ""]}>
             {ventas.map((v) => (
               <tr key={v.id} className="tabular-nums">
-                <td>N.º {v.numero}</td>
+                <td>{numeroVenta(v.numero)}</td>
                 <td>{fechaHora(v.fecha)}</td>
                 <td>{v.cliente ?? "Mostrador"}</td>
                 <td className="whitespace-nowrap">{soles(v.importe)}</td>

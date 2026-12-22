@@ -7,6 +7,7 @@ import {
   type ComprobanteDetalle,
   MOTIVOS_NOTA,
   numeroComprobante,
+  numeroVenta,
   TIPOS_COMPROBANTE,
 } from "@/lib/facturacion";
 import { fechaHora } from "@/lib/fechas";
@@ -74,7 +75,7 @@ export default async function VerComprobante({ params }: PageProps<"/facturacion
             </div>
             <div>
               <dt>Venta</dt>
-              <dd>N.º {c.venta.numero}</dd>
+              <dd>{numeroVenta(c.venta.numero)}</dd>
             </div>
             {c.modifica && c.motivo && (
               <div>

@@ -11,10 +11,10 @@ export const periodoSchema = z
     desde: desde ?? `${hasta.slice(0, 8)}01`,
     hasta,
   }))
-  .refine((p) => p.desde <= p.hasta, 'La fecha inicial es posterior a la final')
+  .refine((p) => p.desde <= p.hasta, 'La fecha inicial es posterior a la final.')
   .refine(
     (p) => p.hasta <= sumarDias(p.desde, 366),
-    'El periodo puede ser de un año como máximo',
+    'El periodo puede ser de un año como máximo.',
   );
 export type PeriodoDto = z.infer<typeof periodoSchema>;
 

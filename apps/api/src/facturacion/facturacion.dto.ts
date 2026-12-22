@@ -9,7 +9,7 @@ export const POR_PAGINA = 30;
 const ruc = z
   .string()
   .trim()
-  .refine(rucValido, 'El RUC no es válido: revisa sus 11 dígitos');
+  .refine(rucValido, 'El RUC no es válido: revisa sus 11 dígitos.');
 
 export const datosFiscalesSchema = z.object({
   ruc,
@@ -19,14 +19,14 @@ export const datosFiscalesSchema = z.object({
   ubigeo: z
     .string()
     .trim()
-    .regex(/^\d{6}$/, 'El ubigeo tiene 6 dígitos'),
+    .regex(/^\d{6}$/, 'El ubigeo tiene 6 dígitos.'),
 });
 export type DatosFiscalesDto = z.infer<typeof datosFiscalesSchema>;
 
 const nombre = z
   .string()
   .trim()
-  .min(2, 'Escribe el nombre o la razón social del cliente')
+  .min(2, 'Escribe el nombre o la razón social del cliente.')
   .max(160);
 
 /** Los códigos de documento son los del catálogo 06 de SUNAT. */
@@ -37,7 +37,7 @@ const clienteBoleta = z.discriminatedUnion('documento', [
     numero: z
       .string()
       .trim()
-      .regex(/^\d{8}$/, 'El DNI tiene 8 dígitos'),
+      .regex(/^\d{8}$/, 'El DNI tiene 8 dígitos.'),
     nombre,
   }),
   z.object({
@@ -45,7 +45,7 @@ const clienteBoleta = z.discriminatedUnion('documento', [
     numero: z
       .string()
       .trim()
-      .regex(/^[A-Za-z0-9]{6,12}$/, 'Revisa el número de documento'),
+      .regex(/^[A-Za-z0-9]{6,12}$/, 'Revisa el número de documento.'),
     nombre,
   }),
 ]);
@@ -65,7 +65,7 @@ export const emitirSchema = z.discriminatedUnion('tipo', [
       direccion: z
         .string()
         .trim()
-        .min(5, 'Una factura lleva la dirección fiscal del cliente')
+        .min(5, 'Una factura lleva la dirección fiscal del cliente.')
         .max(200),
     }),
   }),

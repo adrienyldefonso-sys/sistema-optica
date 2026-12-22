@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { claseEnlace, Panel, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
-import type { Preparacion } from "@/lib/facturacion";
+import { numeroVenta, type Preparacion } from "@/lib/facturacion";
 import { noEncontrado } from "@/lib/paginas";
 import { exigirPermiso, puede } from "@/lib/usuario";
 import { emitirComprobante } from "../acciones";
@@ -24,7 +24,7 @@ export default async function NuevoComprobante({
   const confirmada = venta.estado === "PENDIENTE_PAGO" || venta.estado === "PAGADA";
   return (
     <>
-      <Titulo>Comprobante de la venta N.º {venta.numero}</Titulo>
+      <Titulo>Comprobante de la venta {numeroVenta(venta.numero)}</Titulo>
       {datos.modo === "PRUEBA" && <AvisoPrueba />}
       {!confirmada || Number(datos.total) <= 0 ? (
         <p>Solo se emite el comprobante de una venta confirmada y con importe.</p>

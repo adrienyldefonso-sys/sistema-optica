@@ -16,7 +16,8 @@ export function FormularioEmision({
   exigeDocumento: boolean;
 }) {
   const [tipo, setTipo] = useState("BOLETA");
-  const [documento, setDocumento] = useState(cliente?.documento ?? (exigeDocumento ? "1" : "0"));
+  const inicial = cliente?.documento ?? (exigeDocumento ? "1" : "0");
+  const [documento, setDocumento] = useState(inicial);
   const factura = tipo === "FACTURA";
   // Los datos del paciente solo sirven con su mismo documento, no con el RUC de una empresa.
   const conocido = !factura && cliente?.documento === documento ? cliente : null;
@@ -36,8 +37,12 @@ export function FormularioEmision({
                 ["BOLETA", "Boleta"],
                 ["FACTURA", "Factura: el cliente da su RUC"],
               ]}
-              value={tipo}
-              onChange={(e) => setTipo(e.target.value)}
+              // Con `value`, el reinicio del formulario tras un error mostraría otra opción.
+              defaultValue={valores.tipo || "BOLETA"}
+              onChange={(e) => {
+                setTipo(e.target.value);
+                setDocumento(valores.documento || inicial);
+              }}
             />
             {!factura && (
               <Seleccion
@@ -49,7 +54,7 @@ export function FormularioEmision({
                   ["4", "Carné de extranjería"],
                   ["7", "Pasaporte"],
                 ]}
-                value={documento}
+                defaultValue={valores.documento || inicial}
                 onChange={(e) => setDocumento(e.target.value)}
               />
             )}

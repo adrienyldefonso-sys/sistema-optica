@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { LOGO } from '../clinica/logo.js';
 import type { ComprobanteCompleto } from './facturacion.service.js';
+import { numeroVenta } from '../ventas/numero.js';
 import { montoEnLetras } from './importes.js';
 
 const TINTA = '#000000';
@@ -134,7 +135,7 @@ async function dibujar(c: ComprobanteCompleto, altoHoja: number) {
     texto(`Modifica: ${numeroDe(c.modifica)}`);
     texto(`Motivo: ${MOTIVOS[c.motivo]}`);
   }
-  texto(`Venta N.º ${c.venta.numero}. Atendió ${c.usuario.nombre}`);
+  texto(`Venta ${numeroVenta(c.venta.numero)}. Atendió ${c.usuario.nombre}`);
   raya();
   for (const linea of c.lineas) {
     par(`${linea.cantidad} x ${linea.descripcion}`, linea.importe);
