@@ -87,14 +87,14 @@ Fuente: investigación de requerimientos del sistema (diciembre 2026). Prioridad
 | RF-47 | Recordatorios por WhatsApp o correo: trabajo listo y control anual | Baja |
 | RF-48 | Página web pública con catálogo, reserva de citas y consulta del estado del pedido por código | Baja |
 
-Transversal: usuarios con roles (administrador, optometrista, vendedor, técnico de taller) y permisos por módulo.
+Transversal: usuarios con roles (administrador, optometrista, vendedor) y permisos por módulo.
 
 ## Requerimientos no funcionales
 
 | Código | Categoría | Requerimiento |
 |---|---|---|
 | RNF-01 | Seguridad | Acceso con usuario y contraseña cifrada (hash bcrypt o argon2), sesión con expiración y bloqueo tras 5 intentos fallidos |
-| RNF-02 | Seguridad | Control de acceso por roles: solo optometrista y administrador ven datos clínicos |
+| RNF-02 | Seguridad | Control de acceso por roles: solo el optometrista registra recetas e historial; el vendedor y el administrador los consultan |
 | RNF-03 | Seguridad | Tráfico cifrado con HTTPS (TLS) y datos sensibles protegidos en base de datos |
 | RNF-04 | Privacidad | Cumplir la ley de protección de datos personales del país (en Perú, Ley 29733), con consentimiento del paciente registrado |
 | RNF-05 | Auditoría | Registrar quién creó o modificó cada receta, venta y movimiento de stock, y cuándo |

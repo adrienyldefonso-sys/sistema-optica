@@ -45,11 +45,25 @@ Requisitos: Node.js 22+, pnpm 10 y Docker.
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env
+cp apps/api/.env.example apps/api/.env          # completa JWT_SECRET, ADMIN_EMAIL y ADMIN_PASSWORD
 cp apps/web/.env.example apps/web/.env.local
 pnpm db:up          # PostgreSQL en localhost:5432
 pnpm db:migrate     # crea las tablas
-pnpm dev            # web en http://localhost:3000, API en http://localhost:4000/api/health
+pnpm db:seed        # crea la sede principal y el primer administrador
+pnpm dev            # web en http://localhost:3000, API en http://localhost:4000/api/docs
 ```
 
-Otros comandos: `pnpm build`, `pnpm test`, `pnpm lint`.
+Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta última usa la base `aresvision_test`, que borra y crea sola.
+
+### Todo en Docker
+
+```bash
+cp .env.example .env    # completa los valores
+docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
+```
+
+Aplica las migraciones, crea el administrador y deja la web en `http://localhost:3000`. Para usarla desde otros equipos va detrás de un proxy con HTTPS: sin HTTPS los navegadores rechazan las cookies de sesión.
+
+## Usuarios, permisos y auditoría
+
+Cómo funcionan y cómo usarlos en un módulo nuevo: [docs/fundaciones.md](docs/fundaciones.md).
