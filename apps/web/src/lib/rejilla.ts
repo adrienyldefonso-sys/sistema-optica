@@ -1,8 +1,5 @@
 import "server-only";
 
-/** Un campo vacío no es un cero: se envía sin valor y la API lo rechaza si hace falta. */
-export const numero = (texto: string) => (texto.trim() === "" ? undefined : Number(texto));
-
 export const contar = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /** Lo escrito en una RejillaCantidades, por casilla. */

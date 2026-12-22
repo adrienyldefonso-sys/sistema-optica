@@ -1,4 +1,4 @@
-import { Pestanas } from "../inventario/pestanas";
+import { Pestanas } from "@/componentes/pestanas";
 
 const ENLACES = [
   { nombre: "Órdenes de compra", ruta: "/compras" },
@@ -8,7 +8,7 @@ const ENLACES = [
 export default function LayoutCompras({ children }: LayoutProps<"/compras">) {
   return (
     <>
-      <Pestanas etiqueta="Compras" enlaces={ENLACES} />
+      <Pestanas nombre="Compras" enlaces={ENLACES} />
       {children}
     </>
   );

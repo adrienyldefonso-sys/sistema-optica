@@ -7,13 +7,13 @@ import {
   type ComprobanteDetalle,
   MOTIVOS_NOTA,
   numeroComprobante,
-  numeroVenta,
   TIPOS_COMPROBANTE,
 } from "@/lib/facturacion";
 import { fechaHora } from "@/lib/fechas";
 import { soles } from "@/lib/lunas";
 import { noEncontrado } from "@/lib/paginas";
 import { exigirPermiso, puede } from "@/lib/usuario";
+import { numeroVenta } from "@/lib/ventas";
 import { emitirNota, reintentarEnvio } from "../acciones";
 import {
   AvisoPrueba,
@@ -75,7 +75,11 @@ export default async function VerComprobante({ params }: PageProps<"/facturacion
             </div>
             <div>
               <dt>Venta</dt>
-              <dd>{numeroVenta(c.venta.numero)}</dd>
+              <dd>
+                <Link href={`/ventas/${c.ventaId}`} className={claseEnlace}>
+                  {numeroVenta(c.venta.numero)}
+                </Link>
+              </dd>
             </div>
             {c.modifica && c.motivo && (
               <div>

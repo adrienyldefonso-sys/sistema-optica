@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { puede, usuarioActual } from "@/lib/usuario";
-import { Pestanas } from "../inventario/pestanas";
+import { Pestanas } from "@/componentes/pestanas";
 
 const ENLACES = [
   { nombre: "Comprobantes", ruta: "/facturacion" },
@@ -23,7 +23,7 @@ async function Navegacion() {
   if (!puede(usuario, "ventas")) return null;
   return (
     <Pestanas
-      etiqueta="Facturación"
+      nombre="Facturación"
       enlaces={
         puede(usuario, "sedes", "gestionar")
           ? [...ENLACES, { nombre: "Datos fiscales", ruta: "/facturacion/datos" }]

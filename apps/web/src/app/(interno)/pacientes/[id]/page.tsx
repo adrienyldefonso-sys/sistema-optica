@@ -30,16 +30,26 @@ export default async function Ficha({ params }: PageProps<"/pacientes/[id]">) {
     <>
       <Titulo
         accion={
-          esClinico && (
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/pacientes/${id}/recetas/nueva`} className={claseBoton("secundario")}>
-                Nueva receta
+          <div className="flex flex-wrap gap-3">
+            {esClinico && (
+              <>
+                <Link
+                  href={`/pacientes/${id}/recetas/nueva`}
+                  className={claseBoton("secundario")}
+                >
+                  Nueva receta
+                </Link>
+                <Link href={`/pacientes/${id}/consultas/nueva`} className={claseBoton()}>
+                  Nueva consulta
+                </Link>
+              </>
+            )}
+            {puede(usuario, "ventas", "gestionar") && (
+              <Link href={`/ventas/nueva?pacienteId=${id}`} className={claseBoton()}>
+                Vender
               </Link>
-              <Link href={`/pacientes/${id}/consultas/nueva`} className={claseBoton()}>
-                Nueva consulta
-              </Link>
-            </div>
-          )
+            )}
+          </div>
         }
       >
         {nombreCompleto(paciente)}

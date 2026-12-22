@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { estadoDeError, textos, type Estado } from "@/lib/formularios";
+import { estadoDeError, numero, textos, type Estado } from "@/lib/formularios";
 import { claveMedida, type ConteoDetalle, type TipoVision } from "@/lib/lunas";
-import { contar, leerRejilla, numero, valoresDe } from "@/lib/rejilla";
+import { contar, leerRejilla, valoresDe } from "@/lib/rejilla";
 
 type Producto = { calidadId: string; tipoVision: TipoVision };
 

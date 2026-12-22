@@ -4,20 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function Pestanas({
+  nombre,
   enlaces,
-  etiqueta = "Inventario",
 }: {
+  nombre: string;
   enlaces: { nombre: string; ruta: string }[];
-  etiqueta?: string;
 }) {
   const actual = usePathname();
-  // Los detalles (/inventario/lunas/…) pertenecen a la primera pestaña.
+  // Los detalles (/inventario/lunas/…, /ventas/…) pertenecen a la primera pestaña.
   const activa =
     enlaces.slice(1).find(({ ruta }) => actual === ruta || actual.startsWith(`${ruta}/`)) ??
     enlaces[0];
   return (
     <nav
-      aria-label={etiqueta}
+      aria-label={nombre}
       className="mb-6 flex flex-wrap gap-x-1 border-b border-linea print:hidden"
     >
       {enlaces.map((enlace) => (

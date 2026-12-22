@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { claseEnlace, Tabla, Titulo } from "@/componentes/ui";
 import { api } from "@/lib/api";
-import { numeroComprobante, numeroVenta } from "@/lib/facturacion";
+import { numeroComprobante } from "@/lib/facturacion";
 import { fechaHora } from "@/lib/fechas";
 import { soles } from "@/lib/lunas";
 import { exigirPermiso } from "@/lib/usuario";
+import { numeroVenta } from "@/lib/ventas";
 
 type PorEmitir = {
   ventas: {

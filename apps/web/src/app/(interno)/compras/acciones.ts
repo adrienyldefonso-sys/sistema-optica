@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import type { Compra } from "@/lib/compras";
-import { estadoDeError, textos, type Estado } from "@/lib/formularios";
+import { estadoDeError, numero, textos, type Estado } from "@/lib/formularios";
 import type { TipoVision } from "@/lib/lunas";
-import { leerRejilla, numero, valoresDe } from "@/lib/rejilla";
+import { leerRejilla, valoresDe } from "@/lib/rejilla";
 
 const refrescar = () => {
   revalidatePath("/compras", "layout");

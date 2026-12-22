@@ -91,5 +91,3 @@ export type Preparacion = {
 
 export const numeroComprobante = ({ serie, numero }: { serie: string; numero: number }) =>
   `${serie}-${String(numero).padStart(8, "0")}`;
-
-export const numeroVenta = (numero: number) => `V-${String(numero).padStart(6, "0")}`;

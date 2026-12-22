@@ -27,10 +27,13 @@ export function LineaDeTiempo({
       tipo: "Trabajo",
       contenido: (
         <p>
-          Orden {t.codigo}: {ESTADOS_ORDEN[t.estado].toLowerCase()}.{" "}
+          <Link href={`/ordenes/${t.id}`} className={claseEnlace}>
+            Orden {t.codigo}
+          </Link>
+          : {ESTADOS_ORDEN[t.estado].toLowerCase()}.{" "}
           {t.fechaEntrega
             ? `Entregada el ${fechaDia(diaDe(t.fechaEntrega))}.`
-            : `Prometida para el ${fechaDia(diaDe(t.fechaPrometida))}.`}
+            : t.estado !== "ANULADA" && `Prometida para el ${fechaDia(t.fechaPrometida)}.`}
         </p>
       ),
     })),
@@ -40,7 +43,10 @@ export function LineaDeTiempo({
       tipo: "Compra",
       contenido: (
         <p>
-          S/ {Number(c.total).toFixed(2)}, {ESTADOS_VENTA[c.estado].toLowerCase()}
+          <Link href={`/ventas/${c.id}`} className={claseEnlace}>
+            S/ {Number(c.total).toFixed(2)}
+          </Link>
+          , {ESTADOS_VENTA[c.estado].toLowerCase()}
           {Number(c.saldo) > 0 && `. Saldo: S/ ${Number(c.saldo).toFixed(2)}`}
         </p>
       ),
