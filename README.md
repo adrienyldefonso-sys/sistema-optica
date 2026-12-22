@@ -31,7 +31,7 @@ La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-
 
 ```
 apps/
-  web/   Next.js 16 + Tailwind: sistema interno (y luego la web pública)
+  web/   Next.js 16 + Tailwind: web pública y sistema interno
   api/   NestJS 12 + Prisma 7: API REST
     prisma/schema.prisma   Modelo de datos inicial
 docs/    Requerimientos y plan de trabajo
@@ -50,10 +50,13 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm db:up          # PostgreSQL en localhost:5432
 pnpm db:migrate     # crea las tablas
 pnpm db:seed        # crea la sede principal y el primer administrador
+pnpm db:demo        # opcional: datos ficticios para probar
 pnpm dev            # web en http://localhost:3000, API en http://localhost:4000/api/docs
 ```
 
 Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta última usa la base `aresvision_test`, que borra y crea sola.
+
+`pnpm db:demo` carga pacientes, recetas, stock, precios, ventas y citas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
 
 ### Todo en Docker
 
@@ -63,6 +66,12 @@ docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
 ```
 
 Aplica las migraciones, crea el administrador y deja la web en `http://localhost:3000`. Para usarla desde otros equipos va detrás de un proxy con HTTPS: sin HTTPS los navegadores rechazan las cookies de sesión.
+
+Para cargar los datos ficticios en este modo:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml run --rm migrar node dist/demo.js
+```
 
 ## Usuarios, permisos y auditoría
 
@@ -76,6 +85,14 @@ Reglas del módulo y qué reutilizar desde ventas y órdenes de trabajo: [docs/p
 
 Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo: [docs/inventario.md](docs/inventario.md).
 
+## Monturas, ventas, caja y órdenes
+
+El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](docs/ventas-y-ordenes.md).
+
 ## Compras, reportes y facturación
 
 Reglas de cada módulo y qué falta para emitir comprobantes reales: [docs/compras-reportes-facturacion.md](docs/compras-reportes-facturacion.md).
+
+## Citas, recordatorios y web pública
+
+Reglas de la agenda, modo de prueba de los avisos y qué publica la web: [docs/citas-y-web.md](docs/citas-y-web.md).

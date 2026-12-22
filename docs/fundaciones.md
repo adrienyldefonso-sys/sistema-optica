@@ -16,6 +16,9 @@ La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ve
 | Caja | gestionar | | gestionar |
 | Órdenes de trabajo | gestionar | ver | gestionar |
 | Compras, reportes | gestionar | | |
+| Agenda de citas | gestionar | gestionar | gestionar |
+| Recordatorios | gestionar | ver | gestionar |
+| Página web | gestionar | | |
 
 La facturación usa los permisos de ventas; los datos fiscales de la óptica, el de sedes.
 

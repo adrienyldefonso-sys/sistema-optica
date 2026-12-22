@@ -12,6 +12,9 @@ export const MODULOS = [
   'ordenes',
   'compras',
   'reportes',
+  'agenda', // citas y horarios de atención
+  'recordatorios',
+  'web', // datos que publica la página web
 ] as const;
 
 export type Modulo = (typeof MODULOS)[number];
@@ -33,6 +36,8 @@ export const PERMISOS: Record<Rol, Permisos> = {
     clinica: 'gestionar',
     inventario: 'ver',
     ordenes: 'ver',
+    agenda: 'gestionar',
+    recordatorios: 'ver',
   },
   [Rol.VENDEDOR]: {
     pacientes: 'gestionar',
@@ -41,6 +46,8 @@ export const PERMISOS: Record<Rol, Permisos> = {
     ventas: 'gestionar',
     caja: 'gestionar',
     ordenes: 'gestionar',
+    agenda: 'gestionar',
+    recordatorios: 'gestionar',
   },
 };
 

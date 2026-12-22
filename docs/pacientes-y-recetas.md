@@ -1,6 +1,6 @@
 # Pacientes, historial clínico y recetas
 
-Cubre RF-01 a RF-15. RF-16 (generar cotización y orden desde la receta) se completa en los módulos de ventas y órdenes.
+Cubre RF-01 a RF-16. La venta que sigue a la receta está en [ventas-y-ordenes.md](ventas-y-ordenes.md).
 
 ## Quién hace qué
 
@@ -25,5 +25,5 @@ Cubre RF-01 a RF-15. RF-16 (generar cotización y orden desde la receta) se comp
 
 ## Para ventas y órdenes de trabajo
 
-- El historial ya muestra las ventas (salvo cotizaciones) y sus órdenes en cuanto existan filas en `Venta` y `OrdenTrabajo`.
-- Los botones para cotizar y crear la orden van en `apps/web/src/app/(interno)/recetas/[id]/page.tsx`.
+- El historial ya muestra las ventas (salvo cotizaciones) y sus órdenes.
+- El botón **Cotizar o vender** está en la página de la receta.

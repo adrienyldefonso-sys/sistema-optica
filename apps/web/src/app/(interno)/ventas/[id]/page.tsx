@@ -219,7 +219,7 @@ export default async function VerVenta({ params }: PageProps<"/ventas/[id]">) {
                 {venta.pagos.map((p) => (
                   <Monto
                     key={p.id}
-                    nombre={`${Number(p.monto) < 0 ? "Reembolso" : "Pago"}, ${METODOS_PAGO[p.metodo].toLowerCase()}`}
+                    nombre={`${Number(p.monto) < 0 ? "Reembolso" : "Pago"}: ${METODOS_PAGO[p.metodo]}`}
                     detalle={[fechaHora(p.fecha), p.referencia && `op. ${p.referencia}`]
                       .filter(Boolean)
                       .join(", ")}
