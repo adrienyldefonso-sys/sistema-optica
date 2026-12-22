@@ -56,7 +56,7 @@ pnpm dev            # web en http://localhost:3000, API en http://localhost:4000
 
 Otros comandos: `pnpm build`, `pnpm lint`, `pnpm test` y `pnpm test:e2e`. Esta última usa la base `aresvision_test`, que borra y crea sola.
 
-`pnpm db:demo` carga pacientes, recetas, stock, precios y ventas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
+`pnpm db:demo` carga pacientes, recetas, stock, precios, ventas y citas ficticias, y crea `vendedor@aresvision.pe` y `optometrista@aresvision.pe` con la contraseña de `ADMIN_PASSWORD`. Solo funciona en una base sin pacientes. No lo uses en la base de la óptica.
 
 ### Todo en Docker
 
