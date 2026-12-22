@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import { deFecha, edad } from '../comun/fechas.js';
+import { LOGO } from './logo.js';
 import type { RecetaCompleta } from './recetas.service.js';
 
 const MARCA = '#0f4c5c';
@@ -45,7 +46,7 @@ export function crearRecetaPdf(receta: RecetaCompleta): Promise<Buffer> {
     size: 'A5',
     layout: 'landscape',
     margin: 32,
-    info: { Title: `Receta de ${nombre}`, Author: 'AresVision' },
+    info: { Title: `Receta de ${nombre}`, Author: 'Óptica Ares Vision' },
   });
   const partes: Buffer[] = [];
   const listo = new Promise<Buffer>((resolver, rechazar) => {
@@ -88,13 +89,15 @@ export function crearRecetaPdf(receta: RecetaCompleta): Promise<Buffer> {
   };
 
   // Encabezado
-  linea('AresVision', izquierda, 28, 250, {
-    negrita: true,
-    tamano: 20,
-    color: MARCA,
-  });
+  doc
+    .save()
+    .translate(izquierda, 18)
+    .scale(34 / LOGO.alto)
+    .path(LOGO.trazo)
+    .fill(TINTA)
+    .restore();
   if (optometrista.sede.direccion) {
-    linea(optometrista.sede.direccion, izquierda, 51, 320, {
+    linea(optometrista.sede.direccion, izquierda, 58, 320, {
       tamano: 8,
       color: TENUE,
     });
@@ -110,7 +113,7 @@ export function crearRecetaPdf(receta: RecetaCompleta): Promise<Buffer> {
     tamano: 9,
     align: 'right',
   });
-  doc.moveTo(izquierda, 68).lineTo(derecha, 68).lineWidth(1.5).stroke(MARCA);
+  doc.moveTo(izquierda, 71).lineTo(derecha, 71).lineWidth(1.5).stroke(MARCA);
 
   // Paciente
   const documento = `${DOCUMENTOS[paciente.tipoDocumento]} ${paciente.numeroDocumento}`;
