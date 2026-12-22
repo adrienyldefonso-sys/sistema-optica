@@ -65,9 +65,13 @@ cp .env.example .env    # completa los valores
 docker compose -f docker-compose.yml -f docker-compose.app.yml up --build -d
 ```
 
-Para cargar los datos ficticios, agrega `run --rm migrar node dist/demo.js` a los mismos `-f`.
-
 Aplica las migraciones, crea el administrador y deja la web en `http://localhost:3000`. Para usarla desde otros equipos va detrás de un proxy con HTTPS: sin HTTPS los navegadores rechazan las cookies de sesión.
+
+Para cargar los datos ficticios en este modo:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.app.yml run --rm migrar node dist/demo.js
+```
 
 ## Usuarios, permisos y auditoría
 
@@ -84,6 +88,10 @@ Reglas del stock, el kardex y los conteos, y cómo descontar desde otro módulo:
 ## Monturas, ventas, caja y órdenes
 
 El recorrido de la receta a la entrega y sus reglas: [docs/ventas-y-ordenes.md](docs/ventas-y-ordenes.md).
+
+## Compras, reportes y facturación
+
+Reglas de cada módulo y qué falta para emitir comprobantes reales: [docs/compras-reportes-facturacion.md](docs/compras-reportes-facturacion.md).
 
 ## Citas, recordatorios y web pública
 

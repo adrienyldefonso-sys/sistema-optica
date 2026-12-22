@@ -10,7 +10,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Los adjuntos del historial llegan por una acción: la API admite hasta 8 MB.
-  experimental: { serverActions: { bodySizeLimit: "9mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "9mb" },
+    // Las páginas internas esperan los datos de la sesión: el aviso de «navegación
+    // instantánea» saldría en todas durante el desarrollo.
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   turbopack: {
     rules: {
       "*.css": {

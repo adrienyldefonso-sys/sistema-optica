@@ -105,6 +105,15 @@ enum MetodoPago {
   PLIN
 }
 
+enum EstadoOrdenCompra {
+  BORRADOR // se están eligiendo los productos
+  PENDIENTE // ya se pidió al proveedor
+  PARCIAL
+  RECIBIDA
+  CERRADA // llegó una parte y el resto ya no llegará
+  ANULADA
+}
+
 enum TipoArticulo {
   MONTURA
   ACCESORIO
@@ -137,6 +146,32 @@ enum TipoMovimientoCaja {
   EGRESO
 }
 
+enum TipoComprobante {
+  BOLETA
+  FACTURA
+  NOTA_CREDITO_BOLETA
+  NOTA_CREDITO_FACTURA
+}
+
+enum EstadoComprobante {
+  PENDIENTE // falta enviarlo, o el envío falló y se reintenta
+  ACEPTADO
+  RECHAZADO // SUNAT lo rechazó: no vale, y su número no se reutiliza
+}
+
+/// En PRUEBA nada llega a SUNAT y la numeración va aparte.
+enum ModoFacturacion {
+  PRUEBA
+  PRODUCCION
+}
+
+enum MotivoNotaCredito {
+  ANULACION // 01
+  ERROR_EN_RUC // 02
+  DEVOLUCION_TOTAL // 06
+  DEVOLUCION_PARCIAL // 07
+}
+
 enum TipoProveedor {
   LABORATORIO
   DISTRIBUIDOR
@@ -151,6 +186,8 @@ model Sede {
   variantes LunaVariante[]
   conteos   ConteoInventario[]
   cajas     Caja[]
+  compras   OrdenCompra[]
+  series    SerieComprobante[]
   citas     Cita[]
   articulos Articulo[]
   ventas    Venta[]
@@ -179,6 +216,10 @@ model Usuario {
   auditorias          Auditoria[]
   conteosCreados      ConteoInventario[]     @relation("ConteoCreado")
   conteosCerrados     ConteoInventario[]     @relation("ConteoCerrado")
+  comprasCreadas      OrdenCompra[]          @relation("CompraCreada")
+  comprasCerradas     OrdenCompra[]          @relation("CompraCerrada")
+  recepciones         Recepcion[]
+  comprobantes        Comprobante[]
   citas               Cita[]
   horarios            HorarioAtencion[]
   bloqueos            BloqueoAgenda[]
@@ -388,6 +429,7 @@ model LunaVariante {
   stockMinimo   Int                    @default(0)
   costoPromedio Decimal                @default(0) @db.Decimal(12, 4)
   movimientos   MovimientoInventario[]
+  lineasCompra  OrdenCompraLinea[]
 
   @@unique([sedeId, calidadId, tipoVision, esfera, cilindro])
 }
@@ -481,6 +523,7 @@ model Articulo {
   lotes         Lote[]
   movimientos   MovimientoInventario[]
   lineas        VentaLinea[]
+  lineasCompra  OrdenCompraLinea[]
 
   @@unique([sedeId, codigoBarras])
   @@index([sedeId, tipo, marca, modelo])
@@ -546,6 +589,7 @@ model Venta {
   pagos         Pago[]
   ordenes       OrdenTrabajo[]
   devoluciones  Devolucion[]
+  comprobantes  Comprobante[]
 
   @@index([sedeId, estado, fecha])
   @@index([pacienteId, fecha])
@@ -676,8 +720,88 @@ model Proveedor {
   razonSocial String
   tipo        TipoProveedor
   contacto    String?
+  telefono    String?
+  email       String?
+  direccion   String?
+  activo      Boolean                @default(true)
   ordenes     OrdenTrabajo[]
   movimientos MovimientoInventario[]
+  compras     OrdenCompra[]
+}
+
+/// Pedido a un proveedor. El stock no cambia al pedir, sino con cada Recepcion.
+model OrdenCompra {
+  id            String             @id @default(uuid())
+  numero        Int                @unique @default(autoincrement())
+  sedeId        String
+  sede          Sede               @relation(fields: [sedeId], references: [id])
+  proveedorId   String
+  proveedor     Proveedor          @relation(fields: [proveedorId], references: [id])
+  estado        EstadoOrdenCompra  @default(BORRADOR)
+  fechaEsperada DateTime?          @db.Date
+  observaciones String?
+  creadaPorId   String
+  creadaPor     Usuario            @relation("CompraCreada", fields: [creadaPorId], references: [id])
+  creadaEn      DateTime           @default(now())
+  pedidaEn      DateTime?
+  /// Quien la anuló o la cerró sin recibir todo.
+  cerradaPorId  String?
+  cerradaPor    Usuario?           @relation("CompraCerrada", fields: [cerradaPorId], references: [id], onDelete: Restrict)
+  cerradaEn     DateTime?
+  motivoCierre  String?
+  lineas        OrdenCompraLinea[]
+  recepciones   Recepcion[]
+
+  @@index([sedeId, creadaEn])
+  @@index([proveedorId])
+}
+
+/// Una luna o un artículo. `costoUnitario` es lo acordado, con IGV; lo que se cobró
+/// queda en la recepción.
+model OrdenCompraLinea {
+  id             String           @id @default(uuid())
+  ordenId        String
+  orden          OrdenCompra      @relation(fields: [ordenId], references: [id])
+  lunaVarianteId String?
+  lunaVariante   LunaVariante?    @relation(fields: [lunaVarianteId], references: [id], onDelete: Restrict)
+  articuloId     String?
+  articulo       Articulo?        @relation(fields: [articuloId], references: [id], onDelete: Restrict)
+  cantidad       Int
+  recibido       Int              @default(0)
+  costoUnitario  Decimal          @db.Decimal(10, 2)
+  recepciones    RecepcionLinea[]
+
+  @@unique([ordenId, lunaVarianteId])
+  @@unique([ordenId, articuloId])
+  @@index([lunaVarianteId])
+  @@index([articuloId])
+}
+
+/// Una entrega del proveedor: cada línea es un INGRESO en el kardex.
+model Recepcion {
+  id        String           @id @default(uuid())
+  ordenId   String
+  orden     OrdenCompra      @relation(fields: [ordenId], references: [id])
+  documento String // factura, boleta o guía
+  usuarioId String
+  usuario   Usuario          @relation(fields: [usuarioId], references: [id])
+  fecha     DateTime         @default(now())
+  lineas    RecepcionLinea[]
+
+  @@index([ordenId])
+}
+
+model RecepcionLinea {
+  id            String           @id @default(uuid())
+  recepcionId   String
+  recepcion     Recepcion        @relation(fields: [recepcionId], references: [id])
+  lineaId       String
+  linea         OrdenCompraLinea @relation(fields: [lineaId], references: [id])
+  cantidad      Int
+  costoUnitario Decimal          @db.Decimal(10, 2)
+
+  @@index([recepcionId])
+  @@index([lineaId])
 }
 
 /// Se crea al confirmar una venta con lunas, o al reponerlas por garantía. Su
@@ -730,6 +854,73 @@ model OrdenEvento {
   fecha     DateTime     @default(now())
 
   @@index([ordenId, fecha])
+}
+
+/// Los datos de la óptica que van en cada comprobante. Una sola fila.
+model DatosFiscales {
+  id              String  @id @default("unico")
+  ruc             String
+  razonSocial     String
+  nombreComercial String?
+  direccion       String
+  ubigeo          String // código INEI de 6 dígitos
+}
+
+/// Numeración correlativa. Cada sede tiene su serie por tipo de comprobante.
+model SerieComprobante {
+  id     String          @id @default(uuid())
+  sedeId String
+  sede   Sede            @relation(fields: [sedeId], references: [id])
+  modo   ModoFacturacion
+  tipo   TipoComprobante
+  serie  String // B001, F001, BC01, FC01
+  ultimo Int             @default(0)
+
+  @@unique([sedeId, modo, tipo])
+  @@unique([modo, serie])
+}
+
+/// Boleta, factura o nota de crédito. Guarda una copia de lo que se declaró: no
+/// cambia aunque después cambien el paciente, la venta o los datos de la óptica.
+model Comprobante {
+  id               String             @id @default(uuid())
+  ventaId          String
+  venta            Venta              @relation(fields: [ventaId], references: [id])
+  modo             ModoFacturacion
+  tipo             TipoComprobante
+  serie            String
+  numero           Int
+  emitidoEn        DateTime           @default(now())
+  usuarioId        String
+  usuario          Usuario            @relation(fields: [usuarioId], references: [id])
+  emisor           Json // DatosFiscales al emitir
+  clienteTipo      String // catálogo 06 de SUNAT: 0 sin documento, 1 DNI, 4 CE, 6 RUC, 7 pasaporte
+  clienteNumero    String
+  clienteNombre    String
+  clienteDireccion String?
+  lineas           Json // ver LineaComprobante
+  gravada          Decimal            @db.Decimal(10, 2)
+  igv              Decimal            @db.Decimal(10, 2)
+  total            Decimal            @db.Decimal(10, 2)
+  /// Solo en notas de crédito: el comprobante que corrigen y por qué.
+  modificaId       String?
+  modifica         Comprobante?       @relation("Notas", fields: [modificaId], references: [id], onDelete: Restrict)
+  motivo           MotivoNotaCredito?
+  notas            Comprobante[]      @relation("Notas")
+  /// Sus notas de crédito suman el total: la venta puede llevar otro comprobante.
+  anulado          Boolean            @default(false)
+  estado           EstadoComprobante  @default(PENDIENTE)
+  intentos         Int                @default(0)
+  proximoIntento   DateTime?
+  mensaje          String? // lo último que respondió SUNAT o el error del envío
+  codigoHash       String?
+  respondidoEn     DateTime?
+
+  @@unique([modo, serie, numero])
+  @@index([ventaId])
+  @@index([modificaId])
+  @@index([estado, proximoIntento])
+  @@index([emitidoEn])
 }
 
 enum EstadoCita {

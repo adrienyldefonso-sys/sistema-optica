@@ -132,8 +132,8 @@ async function cargar(url: string, email: string, password: string) {
   for (const [i, { id: calidadId }] of calidades.entries()) {
     const costoUnitario = 14 + i * 8;
     const lineas = [];
-    for (let esfera = -4; esfera <= 3; esfera += 0.5) {
-      for (let cilindro = -2; cilindro <= 0; cilindro += 0.5) {
+    for (let esfera = -4; esfera <= 3; esfera += 0.25) {
+      for (let cilindro = -2; cilindro <= 0; cilindro += 0.25) {
         const cantidad = 6 - Math.round(Math.abs(esfera) + Math.abs(cilindro));
         if (cantidad > 0) {
           lineas.push({ esfera, cilindro, cantidad, costoUnitario });
@@ -417,6 +417,38 @@ async function cargar(url: string, email: string, password: string) {
     tipo: 'EGRESO',
     monto: 18,
     concepto: 'Movilidad al laboratorio',
+  });
+
+  // Compras, web y facturación --------------------------------------------------
+  const compra = await admin('POST', '/compras', {
+    proveedorId: lunasProveedor.id,
+    fechaEsperada: masDias(3),
+  });
+  await admin('PUT', `/compras/${compra.id}/lunas`, {
+    calidadId: calidad(0),
+    tipoVision: 'MONOFOCAL',
+    lineas: [-3, -3.5, -4].map((esfera) => ({
+      esfera,
+      cilindro: -1,
+      cantidad: 6,
+      costoUnitario: 14,
+    })),
+  });
+  await admin('POST', `/compras/${compra.id}/pedir`);
+  await admin('PUT', '/web/configuracion', {
+    telefono: '999000333',
+    whatsapp: '+51999000333',
+    horario: 'Lunes a sábado, de 9 a. m. a 7 p. m.',
+    reservas: true,
+    duracionCita: 30,
+    mostrarPrecios: false,
+  });
+  await admin('PUT', '/comprobantes/datos-fiscales', {
+    ruc: '20999000054',
+    razonSocial: 'Óptica de Prueba S.A.C.',
+    nombreComercial: 'Ares Vision',
+    direccion: 'Av. San Martín',
+    ubigeo: '150132',
   });
 
   // Citas y avisos -------------------------------------------------------------

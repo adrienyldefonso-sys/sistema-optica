@@ -55,6 +55,14 @@ export default async function VerVenta({ params }: PageProps<"/ventas/[id]">) {
             <a href={pdf} target="_blank" className={claseBoton("secundario")}>
               Imprimir
             </a>
+            {vigente && (
+              <Link
+                href={`/facturacion/nuevo?ventaId=${venta.id}`}
+                className={claseBoton("secundario")}
+              >
+                Comprobante
+              </Link>
+            )}
           </div>
         }
       >

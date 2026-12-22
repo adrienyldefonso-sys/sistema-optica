@@ -34,3 +34,9 @@ export const sumarDias = (iso: string, dias: number) =>
 
 /** 0 domingo … 6 sábado. */
 export const diaDeSemana = (iso: string) => aFecha(iso).getUTCDay();
+
+/** Los instantes en que empieza cada día de Lima; `hasta` incluye el día completo. */
+export const rangoEnLima = (desde: string, hasta: string) => ({
+  inicio: instanteEnLima(desde),
+  fin: instanteEnLima(sumarDias(hasta, 1)),
+});
