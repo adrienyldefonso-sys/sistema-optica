@@ -12,7 +12,6 @@ const INICIAL: ConfiguracionDto = {
   instagram: null,
   tiktok: null,
   mapa: null,
-  reservas: true,
   duracionCita: 30,
   mostrarPrecios: false,
 };

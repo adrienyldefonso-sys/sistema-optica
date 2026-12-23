@@ -9,7 +9,7 @@ import {
 } from '../src/comun/fechas.js';
 import { crearApp, sesionDe } from './utilidades.js';
 
-describe('Agenda y reservas (e2e)', () => {
+describe('Agenda (e2e)', () => {
   let app: INestApplication<App>;
   let admin: Awaited<ReturnType<typeof sesionDe>>;
   let vendedor: typeof admin;
@@ -41,25 +41,14 @@ describe('Agenda y reservas (e2e)', () => {
   ) => quien.http.put(`/api/agenda/horarios/${id}`).send({ tramos });
   const manana = { diaSemana: diaDeSemana(dia), desde: 540, hasta: 660 };
 
-  let visitante = 0;
-  const reservar = (cambios: object = {}, ip = `visitante-${visitante++}`) =>
-    request(app.getHttpServer())
-      .post('/api/publico/citas')
-      .set('x-visitante', ip)
-      .send({
-        nombre: 'Rosa Díaz',
-        telefono: String(900_000_000 + visitante),
-        inicio: a(9),
-        consentimiento: true,
-        ...cambios,
-      });
   const horas = async () => {
-    const { body } = await request(app.getHttpServer())
-      .get('/api/publico/citas/disponibilidad')
+    const { body } = await vendedor.http
+      .get('/api/agenda')
+      .query({ dia })
       .expect(200);
-    return (body as { dia: string; horas: string[] }[]).find(
-      (d) => d.dia === dia,
-    )?.horas;
+    return (
+      body as { optometristas: { id: string; libres: string[] }[] }
+    ).optometristas.find((o) => o.id === optometrista.usuario.id)?.libres;
   };
 
   it('no da dos citas a la misma hora, ni siquiera a la vez', async () => {
@@ -126,43 +115,20 @@ describe('Agenda y reservas (e2e)', () => {
     await horario(optometrista, [manana]).expect(204);
   });
 
-  it('la web ofrece solo horas libres y la reserva queda por confirmar', async () => {
+  it('la agenda muestra solo las horas que siguen libres', async () => {
     expect(await horas()).toEqual([a(9), a(9, 30), a(10), a(10, 30)]);
-    const { body } = await reservar().expect(201);
-    expect(Object.keys(body).sort()).toEqual(['fin', 'inicio', 'sede']);
+    await vendedor.http
+      .post('/api/citas')
+      .send(cita({ inicio: a(9) }))
+      .expect(201);
     expect(await horas()).toEqual([a(9, 30), a(10), a(10, 30)]);
-    await reservar().expect(409);
-    await reservar({ inicio: a(9, 45) }).expect(409); // fuera de los turnos
-    await reservar({ inicio: a(10), consentimiento: false }).expect(400);
-
-    const agenda = await vendedor.http
-      .get('/api/agenda')
-      .query({ dia })
-      .expect(200);
-    const solicitud = agenda.body.porConfirmar.find(
-      (c: { nombre: string }) => c.nombre === 'Rosa Díaz',
-    );
-    expect(solicitud).toMatchObject({ estado: 'SOLICITADA', origen: 'WEB' });
-    expect(solicitud.consentimientoEn).not.toBeNull();
   });
 
-  it('dos reservas simultáneas de la última hora: solo una entra', async () => {
-    const intentos = await Promise.all(
-      [1, 2, 3].map(() => reservar({ inicio: a(10) })),
-    );
-    expect(intentos.map((r) => r.status).sort((x, y) => x - y)).toEqual([
-      201, 409, 409,
-    ]);
-  });
-
-  it('limita las reservas por teléfono y por visitante', async () => {
-    const telefono = '911222333';
-    await reservar({ telefono, inicio: a(9, 30) }).expect(201);
-    await reservar({ telefono, inicio: a(10, 30) }).expect(201);
-    const tercera = await reservar({ telefono, inicio: a(10, 30) }).expect(409);
-    expect(tercera.body.message).toContain('ya tiene citas');
-    for (let i = 0; i < 5; i++) await reservar({ inicio: a(9) }, 'insistente');
-    await reservar({ inicio: a(9) }, 'insistente').expect(429);
+  it('nadie da citas sin entrar al sistema', async () => {
+    await request(app.getHttpServer())
+      .post('/api/citas')
+      .send(cita({ inicio: a(11) }))
+      .expect(401);
   });
 
   it('un día bloqueado no se ofrece y avisa de las citas que ya tenía', async () => {
@@ -176,7 +142,7 @@ describe('Agenda y reservas (e2e)', () => {
       })
       .expect(201);
     expect(body.citasPendientes).toBeGreaterThan(0);
-    expect(await horas()).toBeUndefined();
+    expect(await horas()).toEqual([]);
     await vendedor.http
       .post('/api/citas')
       .send(cita({ inicio: a(20) }))

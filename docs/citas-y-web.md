@@ -4,17 +4,17 @@ Cubre RF-46, RF-47, RF-48 y RNF-15.
 
 ## Agenda
 
-- **Horarios**: hasta dos turnos por día y por optometrista, en Agenda → Horarios. El optometrista cambia el suyo; el administrador, el de todos. Sin horario, la web no ofrece sus horas, pero la óptica sí puede darle citas.
+- **Horarios**: hasta dos turnos por día y por optometrista, en Agenda → Horarios. El optometrista cambia el suyo; el administrador, el de todos. Sin horario, la agenda no muestra sus horas libres, pero igual se le pueden dar citas.
 - **Días que no atiende**: vacaciones y feriados se bloquean a mano. Las citas que ya había no se cancelan solas; el sistema dice cuántas quedan.
 - **Sin cruces**: un optometrista no tiene dos citas activas a la misma hora. `AgendaService` bloquea su agenda antes de escribir; ningún otro módulo debe escribir en `Cita`.
-- **Ficha**: una cita puede no estar enlazada a un paciente. La web nunca dice si alguien ya es paciente.
+- **Ficha**: una cita puede no estar enlazada a un paciente. Se enlaza cuando la persona llega.
 
-## Reservas desde la web
+## Citas por WhatsApp
 
-- Se ofrecen los próximos 30 días, con 2 horas de anticipación. El visitante no elige optometrista: la toma el que tenga menos citas ese día.
-- La hora queda apartada y la cita «Por confirmar» hasta que la óptica la confirme o rechace.
-- Límites: 2 citas pendientes por teléfono, 5 reservas y 10 consultas de pedido por minuto y visitante.
-- La API cree la dirección del visitante que le pasa el servidor web (`x-visitante`). Por eso no debe quedar expuesta a internet, y el proxy con HTTPS debe escribir `X-Forwarded-For`.
+- La web no toma reservas. Sus botones abren el chat de la óptica con el mensaje ya escrito (`PEDIR_CITA`, en `lib/optica.ts`), y quien atiende anota la cita en la Agenda.
+- El número se escribe en Página web → WhatsApp. Sin número, los botones llevan a `/citas`, que muestra el teléfono o invita a ir a la tienda.
+- `/reservar`, la dirección anterior, redirige a `/citas`.
+- El estado `SOLICITADA` y el origen `WEB` quedan solo para las citas que se pidieron en línea antes de este cambio.
 
 ## Recordatorios
 
@@ -32,8 +32,11 @@ Si el paciente es menor, se escribe a su apoderado. Cada aviso se genera una sol
 
 ## Web pública
 
-- Páginas: `/`, `/catalogo`, `/reservar`, `/pedido` y `/privacidad`. Las rutas públicas están en `PUBLICAS`, en `proxy.ts`.
+- Páginas: `/`, `/catalogo`, `/guias` y sus guías, `/citas`, `/pedido` y `/privacidad`. Las rutas públicas están en `PUBLICAS`, en `proxy.ts`.
 - El teléfono, WhatsApp, horario, mapa y redes se escriben en Página web; lo que falta no se publica. La dirección sale de Sedes.
 - El catálogo muestra las calidades activas y las monturas con stock. Los precios están ocultos hasta activarlos en Página web. Nunca muestra costos ni cantidades.
-- La consulta de un pedido muestra solo estado y fechas.
+- La consulta de un pedido muestra solo estado y fechas. Admite 10 por minuto y visitante.
+- La API cree la dirección del visitante que le pasa el servidor web (`x-visitante`). Por eso no debe quedar expuesta a internet, y el proxy con HTTPS debe escribir `X-Forwarded-For`.
+- Las imágenes de `(publica)/imagenes` son ilustraciones 3D propias, no fotos de la tienda ni de productos en venta. Se cambian reemplazando el archivo. En la portada, los lentes muestran `sala.webp` sobre `sala-desenfocada.webp`: las dos deben tener el mismo encuadre, y las filas del cartel están en `medir`, en `globals.css`.
+- Las guías están en `(publica)/guias`. Son informativas: un optometrista debe revisarlas antes de publicar la web.
 - `SITE_URL` es la dirección pública. En Docker se fija al construir la imagen.

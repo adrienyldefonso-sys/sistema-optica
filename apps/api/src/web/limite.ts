@@ -4,7 +4,7 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 export const MINUTO = 60_000;
 
 /**
- * Frena a quien prueba códigos o llena la agenda. La API recibe todo desde el
+ * Frena a quien prueba códigos de pedido. La API recibe todo desde el
  * servidor web, que le pasa la dirección del visitante en `x-visitante`.
  */
 @Injectable()

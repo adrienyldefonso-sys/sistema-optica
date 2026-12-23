@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { obtenerOptica } from "@/lib/optica";
+import { Encabezado } from "../encabezado";
+import mesa from "../imagenes/mesa.webp";
 
 export const metadata: Metadata = {
   title: "Privacidad de tus datos",
@@ -10,13 +12,15 @@ export const metadata: Metadata = {
 
 export default function Privacidad() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-12 text-lg sm:px-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold">
-      <h1 className="text-4xl font-semibold tracking-tight">Privacidad de tus datos</h1>
+    <>
+      <Encabezado imagen={mesa} titulo="Privacidad de tus datos" />
+      <div className="mx-auto flex max-w-2xl flex-col gap-8 px-4 pb-20 text-lg sm:px-6 [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-noche">
       <section>
         <h2>Qué guardamos</h2>
         <p>
-          Al reservar una cita: tu nombre, tu celular y, si los escribes, tu correo y el motivo. Si te
-          atiendes en la óptica, también tu documento, tu historia visual, tus recetas y tus pedidos.
+          Al darte una cita: tu nombre, tu celular y el motivo. Si te atiendes en la óptica, también tu
+          documento, tu historia visual, tus recetas y tus pedidos. Esta web no te pide datos: si nos
+          escribes por WhatsApp, Instagram o Facebook, esas empresas aplican sus propias políticas.
         </p>
       </section>
       <section>
@@ -43,7 +47,8 @@ export default function Privacidad() {
           </Suspense>
         </p>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-titulo: var(--font-league-spartan);
 }
 
 @theme {
@@ -13,6 +14,11 @@
   --color-marca: #0f4c5c;
   --color-marca-fuerte: #0a3642;
   --color-marca-suave: #e1edef;
+  --color-noche: #0b2f3a;
+  --color-bruma: #e6f1ef;
+  --color-verde: #17705f;
+  --color-azul: #155a8c;
+  --color-whatsapp: #25d366;
   --color-error: #a3261f;
   --color-error-suave: #fbeae8;
   --color-alerta: #7a4d00;
@@ -30,5 +36,96 @@
   :focus-visible {
     outline: 2px solid var(--color-marca);
     outline-offset: 2px;
+  }
+}
+
+/* Portada: los lentes bajan por el cartel, fila por fila, y lo que queda detrás
+   de cada luna se ve nítido. La imagen de la luna se mueve al revés que el
+   marco, así que coincide siempre con el fondo. Medidas en % del ancho. */
+.sala {
+  --ancho: max(100cqw, 200cqh);
+  width: var(--ancho);
+  aspect-ratio: 2;
+  /* Centra el cartel (al 64,7 % del ancho) sin dejar huecos a los lados. */
+  left: clamp(100cqw - var(--ancho), 50cqw - 0.647 * var(--ancho), 0px);
+  top: 0;
+}
+.lentes {
+  --x: 0;
+  --y: 0;
+  --paso: calc(var(--ancho) / 100);
+  transform: translate(calc(var(--x) * var(--paso)), calc(var(--y) * var(--paso)));
+}
+.lentes .fondo {
+  transform: translate(calc(var(--x) * var(--paso) * -1), calc(var(--y) * var(--paso) * -1));
+}
+@property --x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes medir {
+  0%,
+  100% {
+    --x: -40;
+    --y: 3;
+  }
+  11%,
+  28% {
+    --x: 0;
+    --y: 0;
+  }
+  36%,
+  52% {
+    --x: 0;
+    --y: 6.4;
+  }
+  60%,
+  88% {
+    --x: 0;
+    --y: 11.8;
+  }
+}
+@keyframes acercar {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* El botón flotante no tapa el de la portada: aparece al bajar. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .aparecer {
+    animation: aparecer linear both;
+    animation-timeline: scroll();
+    animation-range: 120px 260px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lentes {
+    animation: medir 16s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  }
+  .en-pausa .lentes {
+    animation-play-state: paused;
+  }
+  /* Las fotos se asientan al entrar en pantalla. */
+  @supports (animation-timeline: view()) {
+    .asentar {
+      animation: acercar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
   }
 }

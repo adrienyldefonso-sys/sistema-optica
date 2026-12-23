@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
     output: "standalone",
     outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   }),
+  // La reserva en línea pasó a WhatsApp; la dirección quedó en mensajes ya enviados.
+  redirects: () =>
+    Promise.resolve([{ source: "/reservar", destination: "/citas", permanent: true }]),
   cacheComponents: true,
   partialPrefetching: true,
   // Los adjuntos del historial llegan por una acción: la API admite hasta 8 MB.

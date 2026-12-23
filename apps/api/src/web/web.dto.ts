@@ -34,7 +34,6 @@ export const configuracionSchema = z.object({
   instagram: enlace,
   tiktok: enlace,
   mapa: enlace,
-  reservas: z.boolean(),
   duracionCita: z.int().min(10).max(120),
   mostrarPrecios: z.boolean(),
 });

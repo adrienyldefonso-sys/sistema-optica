@@ -85,7 +85,7 @@ Fuente: investigación de requerimientos del sistema (diciembre 2026). Prioridad
 | RF-45 | Tablero con ventas del día, órdenes pendientes y stock crítico | Media |
 | RF-46 | Agenda de citas por optometrista | Baja |
 | RF-47 | Recordatorios por WhatsApp o correo: trabajo listo y control anual | Baja |
-| RF-48 | Página web pública con catálogo, reserva de citas y consulta del estado del pedido por código | Baja |
+| RF-48 | Página web pública con catálogo, guías, citas por WhatsApp y consulta del estado del pedido por código | Baja |
 
 Transversal: usuarios con roles (administrador, optometrista, vendedor) y permisos por módulo.
 

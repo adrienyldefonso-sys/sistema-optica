@@ -1,9 +1,4 @@
-import {
-  aFecha,
-  diaDeSemana,
-  instanteEnLima,
-  sumarDias,
-} from '../comun/fechas.js';
+import { aFecha, diaDeSemana, instanteEnLima } from '../comun/fechas.js';
 
 export type Tramo = { diaSemana: number; desde: number; hasta: number };
 export type Rango = { inicio: Date; fin: Date };
@@ -46,6 +41,3 @@ export function horasLibres(
   }
   return libres;
 }
-
-export const diasDesde = (dia: string, cantidad: number) =>
-  Array.from({ length: cantidad }, (_, i) => sumarDias(dia, i));

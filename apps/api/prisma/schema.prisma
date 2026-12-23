@@ -1041,7 +1041,6 @@ model ConfiguracionWeb {
   instagram      String?
   tiktok         String?
   mapa           String?
-  reservas       Boolean @default(true)
   duracionCita   Int     @default(30) // minutos
   mostrarPrecios Boolean @default(false)
 }

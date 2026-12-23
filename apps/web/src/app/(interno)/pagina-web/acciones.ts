@@ -17,7 +17,6 @@ export async function guardarConfiguracion(_: Estado, datos: FormData): Promise<
     "instagram",
     "tiktok",
     "duracionCita",
-    "reservas",
     "mostrarPrecios",
   );
   try {
@@ -26,7 +25,6 @@ export async function guardarConfiguracion(_: Estado, datos: FormData): Promise<
       body: {
         ...valores,
         duracionCita: Number(valores.duracionCita),
-        reservas: valores.reservas === "on",
         mostrarPrecios: valores.mostrarPrecios === "on",
       },
     });

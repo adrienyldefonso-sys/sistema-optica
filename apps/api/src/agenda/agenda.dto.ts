@@ -22,14 +22,11 @@ const instante = z.iso
     message: 'La hora va en minutos completos.',
   });
 
-const contacto = z.object({
+export const citaSchema = z.object({
   nombre: z.string().trim().min(3).max(160),
   telefono,
   email: correoOpcional,
   motivo: textoOpcional(300),
-});
-
-export const citaSchema = contacto.extend({
   optometristaId: z.uuid(),
   pacienteId: z.uuid().nullish().default(null),
   inicio: instante,
@@ -42,14 +39,6 @@ export const estadoCitaSchema = z.object({
   estado: z.enum(EstadoCita).exclude(['SOLICITADA']),
 });
 export type EstadoCitaDto = z.output<typeof estadoCitaSchema>;
-
-export const reservaSchema = contacto.extend({
-  inicio: instante,
-  consentimiento: z.literal(true, {
-    message: 'Para reservar necesitamos tu autorización de uso de datos.',
-  }),
-});
-export type ReservaDto = z.output<typeof reservaSchema>;
 
 export const diaSchema = z.object({
   dia: z.iso.date().default(() => hoyEnLima()),
