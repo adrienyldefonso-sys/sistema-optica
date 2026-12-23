@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { claseEnlace } from "@/componentes/ui";
 import { obtenerCatalogo } from "@/lib/optica";
 import { Conversacion } from "./conversacion";
+import { claseSeccion, claseTitulo } from "./estilos";
 import { ListaGuias } from "./guias/lista";
 import mesa from "./imagenes/mesa.webp";
 import { TarjetaLuna } from "./lunas";
@@ -23,9 +24,6 @@ const PASOS = [
   ["Armamos tus lentes", "Se montan y se revisan antes de avisarte."],
   ["Los recoges", "Con tu código ves en esta web en qué va tu pedido."],
 ];
-
-const claseTitulo = "text-4xl leading-[1.02] font-bold tracking-tight text-balance sm:text-5xl";
-const claseSeccion = "mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28";
 
 export default function Portada() {
   return (
@@ -89,7 +87,7 @@ export default function Portada() {
             <ol className="flex max-w-md flex-col gap-7">
               {PASOS.map(([titulo, texto], i) => (
                 <li key={titulo} className="grid grid-cols-[2.5rem_1fr]">
-                  <span aria-hidden className="font-titulo text-2xl font-bold text-[#7fd1bd]">
+                  <span aria-hidden className="font-titulo text-2xl font-bold text-menta">
                     {i + 1}
                   </span>
                   <div>

@@ -12,6 +12,7 @@ const INICIAL: ConfiguracionDto = {
   instagram: null,
   tiktok: null,
   mapa: null,
+  marcas: ['Angelina Bondone', 'Carlos Rossi', 'Carmen Alfaro', 'Fioralba'],
   duracionCita: 30,
   mostrarPrecios: false,
 };

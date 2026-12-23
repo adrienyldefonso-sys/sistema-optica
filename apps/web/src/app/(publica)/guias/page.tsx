@@ -16,7 +16,7 @@ export default function Guias() {
       <Encabezado imagen={mesa} titulo="Guías para ver mejor">
         Lo que conviene saber antes de elegir tus lentes y después de usarlos.
       </Encabezado>
-      <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <ListaGuias />
       </div>
     </>

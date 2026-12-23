@@ -435,10 +435,10 @@ async function cargar(url: string, email: string, password: string) {
     })),
   });
   await admin('POST', `/compras/${compra.id}/pedir`);
+  // Sin teléfono ni WhatsApp: la web mandaría las citas a un número ajeno.
   await admin('PUT', '/web/configuracion', {
-    telefono: '999000333',
-    whatsapp: '+51999000333',
     horario: 'Lunes a sábado, de 9 a. m. a 7 p. m.',
+    marcas: ['Angelina Bondone', 'Carlos Rossi', 'Carmen Alfaro', 'Fioralba'],
     duracionCita: 30,
     mostrarPrecios: false,
   });

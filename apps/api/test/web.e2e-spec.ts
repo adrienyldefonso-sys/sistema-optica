@@ -88,7 +88,12 @@ describe('Web pública y recordatorios (e2e)', () => {
     const ruta = '/api/web/configuracion';
     const { body } = await admin.http.get(ruta).expect(200);
     expect(body.telefono).toBeNull();
-    const datos = { ...body, telefono: '01 234-5678', horario: 'Lun a sáb' };
+    const datos = {
+      ...body,
+      telefono: '01 234-5678',
+      horario: 'Lun a sáb',
+      marcas: ['Fioralba', ' Fioralba ', 'Nueva'],
+    };
     await optometrista.http.put(ruta).send(datos).expect(403);
     await admin.http
       .put(ruta)
@@ -99,6 +104,7 @@ describe('Web pública y recordatorios (e2e)', () => {
     expect(web.body).toMatchObject({
       telefono: '012345678',
       horario: 'Lun a sáb',
+      marcas: ['Fioralba', 'Nueva'],
     });
     expect(web.body.sedes.length).toBeGreaterThan(0);
   });

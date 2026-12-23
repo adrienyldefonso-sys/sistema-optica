@@ -34,6 +34,10 @@ export const configuracionSchema = z.object({
   instagram: enlace,
   tiktok: enlace,
   mapa: enlace,
+  marcas: z
+    .array(z.string().trim().min(1).max(60))
+    .max(60)
+    .transform((marcas) => [...new Set(marcas)]),
   duracionCita: z.int().min(10).max(120),
   mostrarPrecios: z.boolean(),
 });

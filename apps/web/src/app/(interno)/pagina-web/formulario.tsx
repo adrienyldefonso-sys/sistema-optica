@@ -1,7 +1,7 @@
 "use client";
 
 import { Formulario } from "@/componentes/formulario";
-import { Campo, Casilla } from "@/componentes/ui";
+import { AreaTexto, Campo, Casilla } from "@/componentes/ui";
 import type { ConfiguracionWeb } from "@/lib/agenda";
 import type { Estado } from "@/lib/formularios";
 
@@ -70,6 +70,13 @@ export function FormularioWeb({
               name="tiktok"
               type="url"
               defaultValue={v.tiktok ?? c.tiktok ?? ""}
+            />
+            <AreaTexto
+              etiqueta="Marcas de monturas"
+              name="marcas"
+              rows={6}
+              ayuda="Una por línea, escritas como figuran en la varilla."
+              defaultValue={v.marcas ?? c.marcas.join("\n")}
             />
             <Campo
               etiqueta="Duración de cada cita, en minutos"
