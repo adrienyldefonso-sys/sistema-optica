@@ -5,6 +5,8 @@ import { ApiError, apiPublica } from "@/lib/api";
 import type { ESTADOS_ORDEN } from "@/lib/clinica";
 import { diaDe, diaLargo } from "@/lib/fechas";
 import { visitante } from "@/lib/optica";
+import { Encabezado } from "../encabezado";
+import mesa from "../imagenes/mesa.webp";
 
 export const metadata: Metadata = {
   title: "Consultar mi pedido",
@@ -30,15 +32,16 @@ const PASOS = [
 
 export default function ConsultarPedido({ searchParams }: PageProps<"/pedido">) {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="mb-3 text-4xl font-semibold tracking-tight">Consultar mi pedido</h1>
-      <p className="mb-8 text-lg text-tenue">
+    <>
+      <Encabezado imagen={mesa} titulo="Consultar mi pedido">
         El código está en la orden que te dimos al comprar.
-      </p>
-      <Suspense fallback={<Consulta />}>
-        <Contenido searchParams={searchParams} />
-      </Suspense>
-    </div>
+      </Encabezado>
+      <div className="mx-auto max-w-2xl px-4 pb-20 sm:px-6">
+        <Suspense fallback={<Consulta />}>
+          <Contenido searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </>
   );
 }
 
@@ -86,7 +89,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/pedido">, "searchPar
   return (
     <>
       <Consulta codigo={pedido.codigo} />
-      <section aria-label={`Pedido ${pedido.codigo}`} className="rounded-lg bg-marca-suave p-6">
+      <section aria-label={`Pedido ${pedido.codigo}`} className="rounded-3xl bg-bruma p-6 sm:p-8">
         <h2 className="text-2xl font-semibold">{PASOS[actual]?.[1]}</h2>
         <p className="mt-1 mb-6">
           {pedido.fechaEntrega

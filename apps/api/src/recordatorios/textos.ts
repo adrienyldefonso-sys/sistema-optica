@@ -36,4 +36,4 @@ export const textoControl = (
     paciente
       ? `la última medida de la vista de ${paciente}`
       : 'tu última medida de la vista'
-  } en Óptica Ares Vision. Te recomendamos un control: reserva en ${web}/reservar`;
+  } en Óptica Ares Vision. Te recomendamos un control: separa tu cita en ${web}/citas`;

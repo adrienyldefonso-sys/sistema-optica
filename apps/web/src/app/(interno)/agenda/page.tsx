@@ -33,7 +33,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       {porConfirmar.length > 0 && (
         <section className="mb-6 rounded-lg border border-alerta/30 bg-alerta-suave p-5">
           <h2 className="mb-3 text-lg font-semibold">
-            Pedidas desde la web, por confirmar ({porConfirmar.length})
+            Por confirmar ({porConfirmar.length})
           </h2>
           <ul className="flex flex-col divide-y divide-alerta/20">
             {porConfirmar.map((cita) => (
@@ -83,7 +83,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
               {o.bloqueo && <p className="mb-3 text-error">No atiende este día.</p>}
               {!o.tieneHorario && (
                 <p className="mb-3 text-tenue">
-                  Aún no tiene horario: la web no ofrece sus horas.
+                  Aún no tiene horario.
                 </p>
               )}
               {o.citas.length === 0 ? (

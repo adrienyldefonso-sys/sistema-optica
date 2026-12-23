@@ -22,7 +22,7 @@ Ser la plataforma con la que AresVision atiende, vende y controla todo desde un 
 | 0. Fundaciones | Usuarios, roles, auditoría, base de datos, CI y Docker | Se puede iniciar sesión y desplegar |
 | 1. MVP | Pacientes y recetas, inventario de lunas, monturas, ventas y caja, órdenes de trabajo | La óptica opera un día completo solo con el sistema |
 | 2. Gestión | Facturación electrónica SUNAT, compras y proveedores, reportes y tablero | Comprobantes emitidos y caja cuadrada un mes |
-| 3. Clientes | Citas, recordatorios por WhatsApp o correo, web pública | Pacientes reservan y consultan su pedido en línea |
+| 3. Clientes | Citas, recordatorios por WhatsApp o correo, web pública | Pacientes piden cita por WhatsApp y consultan su pedido en línea |
 | 4. Crecimiento | Varias sedes con stock independiente, mejoras según uso | — |
 
 La división en hilos de trabajo está en [docs/hilos-de-trabajo.md](docs/hilos-de-trabajo.md) y los 48 requerimientos funcionales y 15 no funcionales en [docs/requerimientos.md](docs/requerimientos.md).

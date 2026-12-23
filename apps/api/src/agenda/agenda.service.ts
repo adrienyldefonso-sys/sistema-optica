@@ -19,15 +19,8 @@ import type {
   CitaDto,
   EstadoCitaDto,
   HorarioDto,
-  ReservaDto,
 } from './agenda.dto.js';
-import { diasDesde, horasLibres } from './disponibilidad.js';
-
-/** Con cuánta anticipación se reserva desde la web. */
-const HORAS_DE_ANTICIPACION = 2;
-const DIAS_DE_RESERVA = 30;
-/** Citas futuras que puede tener un mismo teléfono desde la web. */
-const RESERVAS_POR_TELEFONO = 2;
+import { horasLibres } from './disponibilidad.js';
 
 const ACTIVAS = {
   estado: { notIn: ['CANCELADA', 'NO_ASISTIO'] },
@@ -44,7 +37,7 @@ const conDetalle = {
 export class AgendaService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Lo de un día, por optometrista, y las solicitudes de la web de cualquier día. */
+  /** Lo de un día, por optometrista, y las citas por confirmar de cualquier día. */
   async delDia(dia: string, { sedeId }: UsuarioSesion) {
     const [optometristas, porConfirmar, duracion] = await Promise.all([
       this.conAgenda(this.prisma, dia, 1, { sedeId }),
@@ -156,99 +149,6 @@ export class AgendaService {
         where: { id },
         data: { estado },
         include: conDetalle,
-      });
-    });
-  }
-
-  /** Días con horas libres para la web. No dice quién atiende. */
-  async disponibilidadWeb() {
-    const configuracion = await this.prisma.configuracionWeb.findFirst();
-    if (configuracion?.reservas === false) return [];
-    const dia = hoyEnLima();
-    const [agendas, duracion] = await Promise.all([
-      this.conAgenda(this.prisma, dia, DIAS_DE_RESERVA),
-      this.duracion(this.prisma),
-    ]);
-    const desde = this.primeraHoraWeb();
-    return diasDesde(dia, DIAS_DE_RESERVA).flatMap((d) => {
-      const horas = new Set(
-        agendas.flatMap((a) =>
-          horasLibres(d, a, duracion, desde).map((h) => h.toISOString()),
-        ),
-      );
-      return horas.size ? [{ dia: d, horas: [...horas].sort() }] : [];
-    });
-  }
-
-  /** Reserva desde la web: la toma el optometrista libre con menos citas ese día. */
-  async reservarDesdeWeb({
-    inicio,
-    nombre,
-    telefono,
-    email,
-    motivo,
-  }: ReservaDto) {
-    const dia = diaEnLima(inicio);
-    return this.prisma.transaccionSistema(async (tx) => {
-      const configuracion = await tx.configuracionWeb.findFirst();
-      if (configuracion?.reservas === false) {
-        throw new ConflictException('Las reservas en línea están cerradas.');
-      }
-      // Dos reservas simultáneas del mismo teléfono se cuentan una tras otra.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`cita:${telefono}`}))::text`;
-      const pendientes = await tx.cita.count({
-        where: {
-          telefono,
-          origen: 'WEB',
-          inicio: { gte: new Date() },
-          estado: { in: ['SOLICITADA', 'CONFIRMADA'] },
-        },
-      });
-      if (pendientes >= RESERVAS_POR_TELEFONO) {
-        throw new ConflictException(
-          'Ese teléfono ya tiene citas pendientes. Comunícate con la óptica para cambiarlas.',
-        );
-      }
-      if (dia > sumarDias(hoyEnLima(), DIAS_DE_RESERVA - 1)) {
-        throw new BadRequestException('Esa fecha aún no está disponible.');
-      }
-      const duracion = await this.duracion(tx);
-      const fin = new Date(inicio.getTime() + duracion * 60_000);
-      // Siempre en el mismo orden: dos reservas a la vez no se traban entre sí.
-      const candidatos = (await this.conAgenda(tx, dia, 1)).map((o) => o.id);
-      for (const id of candidatos.sort()) await this.bloquear(tx, id);
-      // Se vuelve a leer con las agendas ya bloqueadas.
-      const [elegido] = (await this.conAgenda(tx, dia, 1))
-        .filter((agenda) =>
-          horasLibres(dia, agenda, duracion, this.primeraHoraWeb()).some(
-            (h) => h.getTime() === inicio.getTime(),
-          ),
-        )
-        .sort((x, y) => x.ocupados.length - y.ocupados.length);
-      if (!elegido) {
-        throw new ConflictException(
-          'Esa hora acaba de ocuparse. Elige otra, por favor.',
-        );
-      }
-      return tx.cita.create({
-        data: {
-          nombre,
-          telefono,
-          email,
-          motivo,
-          inicio,
-          fin,
-          optometristaId: elegido.id,
-          sedeId: elegido.sedeId,
-          estado: 'SOLICITADA',
-          origen: 'WEB',
-          consentimientoEn: new Date(),
-        },
-        select: {
-          inicio: true,
-          fin: true,
-          sede: { select: { nombre: true, direccion: true } },
-        },
       });
     });
   }
@@ -394,9 +294,6 @@ export class AgendaService {
   private async bloquear(tx: Tx, optometristaId: string) {
     await tx.$queryRaw`SELECT id FROM "Usuario" WHERE id = ${optometristaId} FOR NO KEY UPDATE`;
   }
-
-  private primeraHoraWeb = () =>
-    new Date(Date.now() + HORAS_DE_ANTICIPACION * 60 * 60 * 1000);
 
   private rango = (dia: string, dias: number) => ({
     gte: instanteEnLima(dia),

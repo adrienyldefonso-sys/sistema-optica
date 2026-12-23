@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { claseBoton, claseEnlace, Panel, Titulo } from "@/componentes/ui";
-import type { ConfiguracionWeb, HorarioDe } from "@/lib/agenda";
+import type { ConfiguracionWeb } from "@/lib/agenda";
 import { api } from "@/lib/api";
 import { exigirPermiso } from "@/lib/usuario";
 import { guardarConfiguracion } from "./acciones";
@@ -8,13 +8,10 @@ import { FormularioWeb } from "./formulario";
 
 export default async function PaginaWeb() {
   await exigirPermiso("web", "gestionar");
-  const [configuracion, horarios] = await Promise.all([
-    api<ConfiguracionWeb>("/web/configuracion"),
-    api<HorarioDe[]>("/agenda/horarios"),
-  ]);
+  const configuracion = await api<ConfiguracionWeb>("/web/configuracion");
   const faltan = [
     !configuracion.telefono && "el teléfono",
-    !configuracion.whatsapp && "el WhatsApp",
+    !configuracion.whatsapp && "el WhatsApp, por donde se piden las citas",
     !configuracion.horario && "el horario de la tienda",
     !configuracion.mapa && "el enlace de Google Maps",
     !configuracion.facebook &&
@@ -22,7 +19,6 @@ export default async function PaginaWeb() {
       !configuracion.tiktok &&
       "alguna red social",
   ].filter((dato) => dato !== false);
-  const sinHoras = horarios.every((h) => h.horarios.length === 0);
   return (
     <>
       <Titulo
@@ -39,7 +35,7 @@ export default async function PaginaWeb() {
           <FormularioWeb accion={guardarConfiguracion} configuracion={configuracion} />
         </Panel>
         <Panel titulo="Falta completar">
-          {faltan.length === 0 && !sinHoras && <p className="text-tenue">Todo está completo.</p>}
+          {faltan.length === 0 && <p className="text-tenue">Todo está completo.</p>}
           {faltan.length > 0 && (
             <>
               <p className="mb-2">La web no muestra estos datos hasta que los escribas:</p>
@@ -49,14 +45,6 @@ export default async function PaginaWeb() {
                 ))}
               </ul>
             </>
-          )}
-          {sinHoras && (
-            <p className="mb-4">
-              Ningún optometrista tiene horario, así que la web aún no ofrece citas.{" "}
-              <Link href="/agenda/horarios" className={claseEnlace}>
-                Poner horarios
-              </Link>
-            </p>
           )}
           <p className="text-sm text-tenue">
             La dirección se toma de{" "}

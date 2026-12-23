@@ -15,9 +15,8 @@ export function FormularioWeb({
   return (
     <Formulario accion={accion} enviar="Guardar cambios">
       {(v) => {
-        // Tras enviar, `valores` trae las casillas: "on" o vacío.
-        const marcada = (campo: "reservas" | "mostrarPrecios") =>
-          campo in v ? v[campo] === "on" : c[campo];
+        // Tras enviar, `valores` trae la casilla: "on" o vacío.
+        const precios = "mostrarPrecios" in v ? v.mostrarPrecios === "on" : c.mostrarPrecios;
         return (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -31,7 +30,7 @@ export function FormularioWeb({
                 etiqueta="WhatsApp"
                 name="whatsapp"
                 type="tel"
-                ayuda="Con código de país: +51 987 654 321"
+                ayuda="Aquí llegan las citas y consultas de la web. Ejemplo: 987 654 321"
                 defaultValue={v.whatsapp ?? c.whatsapp ?? ""}
               />
             </div>
@@ -83,16 +82,10 @@ export function FormularioWeb({
               required
             />
             <Casilla
-              key={`r${marcada("reservas")}`}
-              etiqueta="Recibir reservas de citas desde la web"
-              name="reservas"
-              defaultChecked={marcada("reservas")}
-            />
-            <Casilla
-              key={`p${marcada("mostrarPrecios")}`}
+              key={String(precios)}
               etiqueta="Mostrar el precio de las monturas"
               name="mostrarPrecios"
-              defaultChecked={marcada("mostrarPrecios")}
+              defaultChecked={precios}
             />
           </>
         );

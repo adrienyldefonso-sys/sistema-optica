@@ -1,12 +1,14 @@
 import { claseBoton } from "@/componentes/ui";
-import { enlaceWhatsapp, obtenerOptica } from "@/lib/optica";
+import { obtenerOptica } from "@/lib/optica";
 import { SITIO } from "@/lib/sitio";
+import { BotonWhatsapp } from "./whatsapp";
 
 /** Dirección y contacto. Solo muestra lo que la óptica ya completó. */
 export async function Ubicacion() {
   const optica = await obtenerOptica();
   if (!optica) return null;
   const sedes = optica.sedes.filter((s) => s.direccion);
+  const enRedes = [optica.facebook, optica.instagram, optica.tiktok].filter((r) => r !== null);
   const ficha = {
     "@context": "https://schema.org",
     "@graph": sedes.map((s) => ({
@@ -16,6 +18,7 @@ export async function Ubicacion() {
       address: { "@type": "PostalAddress", streetAddress: s.direccion, addressCountry: "PE" },
       ...(optica.telefono && { telephone: optica.telefono }),
       ...(optica.mapa && { hasMap: optica.mapa }),
+      ...(enRedes.length > 0 && { sameAs: enRedes }),
     })),
   };
   return (
@@ -25,25 +28,16 @@ export async function Ubicacion() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha).replace(/</g, "\\u003c") }}
       />
       {sedes.map((s) => (
-        <address key={s.id} className="text-xl not-italic sm:text-2xl">
-          {sedes.length > 1 && <span className="block text-base text-white/80">{s.nombre}</span>}
+        <address key={s.id} className="font-titulo text-3xl leading-tight font-medium not-italic">
+          {sedes.length > 1 && <span className="block text-base text-tenue">{s.nombre}</span>}
           {s.direccion}
         </address>
       ))}
       {optica.horario && <p>{optica.horario}</p>}
       <div className="flex flex-wrap gap-3">
-        {optica.whatsapp && (
-          <a
-            href={enlaceWhatsapp(optica.whatsapp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={claseBoton("secundario")}
-          >
-            Escribir por WhatsApp
-          </a>
-        )}
+        {optica.whatsapp && <BotonWhatsapp>Escribir por WhatsApp</BotonWhatsapp>}
         {optica.telefono && (
-          <a href={`tel:${optica.telefono}`} className={claseBoton("secundario")}>
+          <a href={`tel:${optica.telefono}`} className={`${claseBoton("secundario")} min-h-12 rounded-full px-6`}>
             Llamar al {optica.telefono}
           </a>
         )}
@@ -52,7 +46,7 @@ export async function Ubicacion() {
             href={optica.mapa}
             target="_blank"
             rel="noopener noreferrer"
-            className={claseBoton("secundario")}
+            className={`${claseBoton("secundario")} min-h-12 rounded-full px-6`}
           >
             Cómo llegar
           </a>

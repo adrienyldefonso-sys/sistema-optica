@@ -12,12 +12,13 @@ const PUBLICAS = [
   "/login",
   "/",
   "/catalogo",
-  "/reservar",
+  "/citas",
+  "/guias",
   "/pedido",
   "/privacidad",
   "/sitemap.xml",
   "/robots.txt",
-  "/opengraph-image",
+  "/opengraph-image.jpg",
 ];
 
 type Resultado = Tokens | "rechazado" | "sin-respuesta";
@@ -59,7 +60,7 @@ async function pedirTokens(refreshToken: string): Promise<Resultado> {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
-  const publica = PUBLICAS.includes(pathname);
+  const publica = PUBLICAS.includes(pathname) || pathname.startsWith("/guias/");
 
   // La API rechazó la sesión: se empieza de cero.
   if (pathname === "/login" && searchParams.has("vencida")) {

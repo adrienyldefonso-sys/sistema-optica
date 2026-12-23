@@ -439,7 +439,6 @@ async function cargar(url: string, email: string, password: string) {
     telefono: '999000333',
     whatsapp: '+51999000333',
     horario: 'Lunes a sábado, de 9 a. m. a 7 p. m.',
-    reservas: true,
     duracionCita: 30,
     mostrarPrecios: false,
   });
@@ -459,26 +458,34 @@ async function cargar(url: string, email: string, password: string) {
       { diaSemana, desde: 15 * 60, hasta: 19 * 60 },
     ]),
   });
-  const dias = await admin<{ horas: string[] }[]>(
-    'GET',
-    '/publico/citas/disponibilidad',
-  );
+  // Las primeras horas libres desde hoy: el domingo no se atiende.
+  const libres: string[] = [];
+  for (let i = 0; libres.length < 2; i++) {
+    const agenda = await vendedor<{
+      optometristas: { id: string; libres: string[] }[];
+    }>('GET', `/agenda?dia=${masDias(i)}`);
+    libres.push(
+      ...(agenda.optometristas.find((o) => o.id === optometristaId)?.libres ??
+        []),
+    );
+  }
   await vendedor('POST', '/citas', {
     optometristaId,
     pacienteId: rosa.id,
     nombre: 'Rosa Chávez Ríos',
     telefono: '999000111',
     motivo: 'Control de la vista',
-    inicio: dias[0].horas[0],
+    inicio: libres[0],
     duracion: 30,
   });
-  // Pedida desde la web: queda por confirmar.
-  await admin('POST', '/publico/citas', {
+  await vendedor('POST', '/citas', {
+    optometristaId,
     nombre: 'Diana Paredes',
     telefono: '999000333',
-    motivo: 'Medirme la vista',
-    inicio: dias[1].horas[1],
-    consentimiento: true,
+    motivo: 'Medirse la vista',
+    notas: 'Escribió por WhatsApp.',
+    inicio: libres[1],
+    duracion: 30,
   });
   // Arma los avisos en modo de prueba: no envía nada.
   await admin('POST', '/recordatorios/procesar');
