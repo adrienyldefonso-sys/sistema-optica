@@ -9,7 +9,7 @@ import { abrirConteo } from "../acciones";
 import { CamposLuna, leerSeleccion } from "../seleccion";
 
 export default async function Conteos() {
-  await exigirPermiso("inventario", "gestionar");
+  await exigirPermiso("lunas", "gestionar");
   const [conteos, { calidades }] = await Promise.all([
     api<(Conteo & { _count: { lineas: number } })[]>("/inventario/conteos"),
     leerSeleccion({}),

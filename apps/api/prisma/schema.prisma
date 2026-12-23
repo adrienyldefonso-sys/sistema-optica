@@ -208,6 +208,8 @@ model Usuario {
   intentosFallidos    Int                    @default(0)
   bloqueadoHasta      DateTime?
   ultimoAcceso        DateTime?
+  /// Los avisos de lunas vendidas posteriores están sin ver.
+  avisosVistosHasta   DateTime               @default(now())
   consultas           Consulta[]
   recetas             Receta[]
   archivos            Archivo[]
@@ -827,6 +829,7 @@ model OrdenTrabajo {
   @@index([estado, fechaPrometida])
   @@index([ventaId])
   @@index([recetaId])
+  @@index([creadaEn])
 }
 
 /// Las lunas que lleva la orden, y si salieron del stock o se piden al laboratorio.

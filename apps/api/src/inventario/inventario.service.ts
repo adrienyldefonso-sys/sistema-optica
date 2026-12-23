@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import type { TipoVision } from '../generated/prisma/enums.js';
 import { tienePermiso } from '../permisos/matriz.js';
@@ -210,9 +214,18 @@ export class InventarioService {
       ORDER BY c."nombre", v."tipoVision"`;
   }
 
-  ingresar({ sedeId }: UsuarioSesion, datos: IngresoDto) {
+  ingresar(usuario: UsuarioSesion, datos: IngresoDto) {
+    const { sedeId } = usuario;
     const { calidadId, tipoVision, lineas } = datos;
     const proveedorId = datos.proveedorId ?? undefined;
+    if (
+      !veCostos(usuario) &&
+      (proveedorId || lineas.some((l) => l.costoUnitario !== undefined))
+    ) {
+      throw new ForbiddenException(
+        'Las compras y los costos los registra el administrador',
+      );
+    }
     return this.prisma.transaccion(async (tx) => {
       await this.exigirCalidadActiva(tx, calidadId);
       const ids = await this.kardex.asegurarVariantes(
@@ -229,7 +242,11 @@ export class InventarioService {
           costoUnitario: linea.costoUnitario,
           proveedorId,
           documento: datos.documento || undefined,
-          motivo: proveedorId ? undefined : 'Inventario inicial',
+          motivo: proveedorId
+            ? undefined
+            : datos.fabricacionPropia
+              ? 'Fabricación propia'
+              : 'Inventario inicial',
         })),
       );
       return {

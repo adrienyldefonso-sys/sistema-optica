@@ -13,6 +13,7 @@ export type Modulo =
   | "pacientes"
   | "clinica"
   | "inventario"
+  | "lunas"
   | "ventas"
   | "caja"
   | "ordenes"

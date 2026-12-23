@@ -52,7 +52,7 @@ export default async function Alertas() {
           ))}
         </Tabla>
       )}
-      {puede(usuario, "inventario", "gestionar") && calidades.length > 0 && (
+      {puede(usuario, "lunas", "gestionar") && calidades.length > 0 && (
         <div className="mt-6 max-w-2xl">
           <Panel titulo="Definir mínimos por rango">
             <FormularioMinimos accion={fijarMinimos} calidades={calidades} />
