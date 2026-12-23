@@ -9,9 +9,12 @@ const CONSULTA = [
   { nombre: "Lunas por reponer", ruta: "/inventario/alertas" },
   { nombre: "Movimientos", ruta: "/inventario/movimientos" },
 ];
-const GESTION = [
+const LUNAS = [
+  { nombre: "Lunas vendidas", ruta: "/inventario/avisos" },
   { nombre: "Ingreso de lunas", ruta: "/inventario/ingreso" },
   { nombre: "Conteo físico", ruta: "/inventario/conteos" },
+];
+const GESTION = [
   { nombre: "Valorización", ruta: "/inventario/valorizacion" },
   { nombre: "Calidades", ruta: "/inventario/calidades" },
 ];
@@ -30,8 +33,10 @@ export default function LayoutInventario({ children }: LayoutProps<"/inventario"
 async function Navegacion() {
   const usuario = await usuarioActual();
   if (!puede(usuario, "inventario")) return null;
-  const gestiona = puede(usuario, "inventario", "gestionar");
-  return (
-    <Pestanas nombre="Inventario" enlaces={gestiona ? [...CONSULTA, ...GESTION] : CONSULTA} />
-  );
+  const enlaces = [
+    ...CONSULTA,
+    ...(puede(usuario, "lunas", "gestionar") ? LUNAS : []),
+    ...(puede(usuario, "inventario", "gestionar") ? GESTION : []),
+  ];
+  return <Pestanas nombre="Inventario" enlaces={enlaces} />;
 }

@@ -12,6 +12,7 @@ La matriz está en `apps/api/src/permisos/matriz.ts`. «Gestionar» incluye «ve
 | Pacientes (datos de contacto) | gestionar | gestionar | gestionar |
 | Clínica (consultas, historial, recetas) | ver | gestionar | ver |
 | Inventario | gestionar | ver | ver |
+| Lunas (ingresos, conteos, mínimos y avisos de venta) | gestionar | gestionar | |
 | Ventas | gestionar | | gestionar |
 | Caja | gestionar | | gestionar |
 | Órdenes de trabajo | gestionar | ver | gestionar |

@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+/** Tiene su propio enlace en el menú. */
+const AVISOS = "/inventario/avisos";
+
 export function Menu({ enlaces }: { enlaces: { nombre: string; ruta: string }[] }) {
   const actual = usePathname();
   return (
     <nav aria-label="Módulos" className="flex gap-1 overflow-x-auto md:flex-col">
       {enlaces.map(({ nombre, ruta }) => {
-        const activo = actual === ruta || actual.startsWith(`${ruta}/`);
+        const activo =
+          actual === ruta || (actual.startsWith(`${ruta}/`) && !actual.startsWith(AVISOS));
         return (
           <Link
             key={ruta}

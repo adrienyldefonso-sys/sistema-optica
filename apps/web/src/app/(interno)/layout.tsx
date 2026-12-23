@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/componentes/logo";
+import { api, ApiError } from "@/lib/api";
+import type { Pendientes } from "@/lib/avisos";
 import { MODULOS } from "@/lib/modulos";
 import { ROLES } from "@/lib/tipos";
 import { puede, usuarioActual } from "@/lib/usuario";
 import { cerrarSesion } from "./acciones";
+import { AvisosVenta } from "./avisos-venta";
 import { Menu } from "./menu";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -38,6 +41,11 @@ async function Lateral() {
       {!usuario.debeCambiarPassword && (
         <Menu enlaces={[{ nombre: "Inicio", ruta: "/inicio" }, ...enlaces]} />
       )}
+      {!usuario.debeCambiarPassword && puede(usuario, "lunas", "gestionar") && (
+        <Suspense>
+          <Avisos />
+        </Suspense>
+      )}
       <div className="flex items-center justify-between gap-2 border-t border-white/20 pt-3 md:mt-auto md:flex-col md:items-stretch">
         <Link href="/cuenta" className="rounded-md px-3 py-1.5 hover:bg-marca-fuerte">
           <span className="block font-medium">{usuario.nombre}</span>
@@ -53,4 +61,15 @@ async function Lateral() {
       </div>
     </>
   );
+}
+
+async function Avisos() {
+  const pendientes = await api<Pendientes>("/inventario/avisos/pendientes").catch(
+    (error: unknown) => {
+      // Un aviso que no carga no debe tumbar el menú.
+      if (error instanceof ApiError) return null;
+      throw error;
+    },
+  );
+  return pendientes && <AvisosVenta inicial={pendientes} />;
 }

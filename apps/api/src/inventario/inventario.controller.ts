@@ -72,7 +72,7 @@ export class InventarioController {
     return this.inventario.valorizacion(usuario);
   }
 
-  @Permiso('inventario', 'gestionar')
+  @Permiso('lunas', 'gestionar')
   @Post('ingresos')
   ingresar(
     @CurrentUser() usuario: UsuarioSesion,
@@ -91,7 +91,7 @@ export class InventarioController {
     return this.inventario.retirar(usuario, id, datos);
   }
 
-  @Permiso('inventario', 'gestionar')
+  @Permiso('lunas', 'gestionar')
   @Post('minimos')
   fijarMinimos(
     @CurrentUser() usuario: UsuarioSesion,

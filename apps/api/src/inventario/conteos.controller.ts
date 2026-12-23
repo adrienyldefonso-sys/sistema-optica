@@ -12,7 +12,7 @@ import {
 } from './inventario.dto.js';
 
 /** Inventario físico (RF-25). */
-@Permiso('inventario', 'gestionar')
+@Permiso('lunas', 'gestionar')
 @Controller('inventario/conteos')
 export class ConteosController {
   constructor(private readonly conteos: ConteosService) {}

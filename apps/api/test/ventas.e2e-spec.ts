@@ -695,4 +695,70 @@ describe('Artículos, ventas, caja y órdenes (e2e)', () => {
       await abrirCaja().expect(201);
     });
   });
+
+  describe('avisos de lunas vendidas', () => {
+    const RUTA = '/api/inventario/avisos';
+    const pendientes = async (http: Http) =>
+      (await http.get(`${RUTA}/pendientes`).expect(200)).body as {
+        nuevos: number;
+        ultimo: { fecha: string } | null;
+      };
+
+    it('avisa al administrador y al optometrista qué par se vendió, a cada uno por separado', async () => {
+      const antes = await pendientes(optometrista);
+      const { venta } = await ventaCompleta();
+      const aviso = await pendientes(optometrista);
+      expect(aviso.nuevos).toBe(antes.nuevos + 1);
+      expect(aviso.ultimo).toMatchObject({
+        venta: { id: venta.id },
+        vendedor: 'Prueba VENDEDOR',
+        lunas: [
+          { ojo: 'OD', esfera: '-1', cilindro: '-0.5' },
+          { ojo: 'OI', esfera: '-1.25', cilindro: '0' },
+        ],
+      });
+
+      const { body } = await admin.get(RUTA).expect(200);
+      expect(body.registros[0]).toMatchObject({
+        nuevo: true,
+        anulada: false,
+        garantia: false,
+        lunas: [
+          { origen: 'STOCK', quedan: 1 },
+          { origen: 'STOCK', quedan: 1 },
+        ],
+      });
+
+      const delAdmin = (await pendientes(admin)).nuevos;
+      await optometrista
+        .post(`${RUTA}/vistos`)
+        .send({ hasta: aviso.ultimo!.fecha })
+        .expect(204);
+      expect(await pendientes(optometrista)).toEqual({
+        nuevos: 0,
+        ultimo: null,
+      });
+      expect((await pendientes(admin)).nuevos).toBe(delAdmin);
+
+      // Una fecha futura no silencia las ventas que vengan.
+      await optometrista
+        .post(`${RUTA}/vistos`)
+        .send({ hasta: '2099-01-01T00:00:00Z' })
+        .expect(204);
+      await ventaCompleta();
+      expect((await pendientes(optometrista)).nuevos).toBe(1);
+    });
+
+    it('una cotización no avisa, y el vendedor no recibe avisos', async () => {
+      const { nuevos } = await pendientes(admin);
+      const calidadId = await nuevaCalidad([]);
+      await cotizar({
+        recetaId: await nuevaReceta(),
+        lunas: lunas(calidadId),
+      }).expect(201);
+      expect((await pendientes(admin)).nuevos).toBe(nuevos);
+      await vendedor.get(RUTA).expect(403);
+      await vendedor.get(`${RUTA}/pendientes`).expect(403);
+    });
+  });
 });

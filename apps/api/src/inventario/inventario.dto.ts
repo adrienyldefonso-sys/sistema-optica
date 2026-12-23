@@ -72,8 +72,9 @@ export type FiltrosMovimientosDto = z.infer<typeof filtrosMovimientosSchema>;
 export const ingresoSchema = z
   .object({
     ...producto,
-    /** Sin proveedor es la carga del inventario inicial. */
+    /** Sin proveedor es fabricación propia o la carga del inventario inicial. */
     proveedorId: z.uuid().nullish(),
+    fabricacionPropia: z.boolean().default(false),
     documento: z.string().trim().max(60).nullish(),
     lineas: z
       .array(
@@ -82,7 +83,8 @@ export const ingresoSchema = z
             esfera: esferaSchema,
             cilindro: cilindroSchema,
             cantidad,
-            costoUnitario,
+            /** Sin costo, entra al costo promedio vigente. */
+            costoUnitario: costoUnitario.optional(),
           })
           .transform(aCilindroNegativo),
       )
@@ -93,6 +95,18 @@ export const ingresoSchema = z
   .refine((d) => !d.proveedorId || d.documento, {
     path: ['documento'],
     message: 'Una compra lleva el número de factura, boleta o guía',
+  })
+  .refine(
+    (d) =>
+      !d.proveedorId || d.lineas.every((l) => l.costoUnitario !== undefined),
+    {
+      path: ['costoUnitario'],
+      message: 'Una compra lleva su costo por unidad',
+    },
+  )
+  .refine((d) => !(d.proveedorId && d.fabricacionPropia), {
+    path: ['proveedorId'],
+    message: 'Lo de fabricación propia no lleva proveedor',
   });
 export type IngresoDto = z.infer<typeof ingresoSchema>;
 
@@ -146,3 +160,16 @@ export const lineasConteoSchema = z.object({
     .refine(sinRepetir, REPETIDA),
 });
 export type LineasConteoDto = z.infer<typeof lineasConteoSchema>;
+
+// Avisos ----------------------------------------------------------------------
+
+export const paginaAvisosSchema = z.object({
+  pagina: z.coerce.number().int().min(1).max(100_000).default(1),
+});
+export type PaginaAvisosDto = z.infer<typeof paginaAvisosSchema>;
+
+export const avisosVistosSchema = z.object({
+  /** La fecha del aviso más reciente que se vio. */
+  hasta: z.iso.datetime({ offset: true }),
+});
+export type AvisosVistosDto = z.infer<typeof avisosVistosSchema>;
