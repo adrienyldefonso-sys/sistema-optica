@@ -13,6 +13,7 @@ export async function guardarConfiguracion(_: Estado, datos: FormData): Promise<
     "email",
     "horario",
     "mapa",
+    "marcas",
     "facebook",
     "instagram",
     "tiktok",
@@ -24,6 +25,7 @@ export async function guardarConfiguracion(_: Estado, datos: FormData): Promise<
       method: "PUT",
       body: {
         ...valores,
+        marcas: valores.marcas.split("\n").map((m) => m.trim()).filter(Boolean),
         duracionCita: Number(valores.duracionCita),
         mostrarPrecios: valores.mostrarPrecios === "on",
       },

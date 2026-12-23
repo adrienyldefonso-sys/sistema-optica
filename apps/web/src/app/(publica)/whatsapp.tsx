@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { IconoRed, type Red } from "@/componentes/iconos-redes";
-import { enlaceWhatsapp, obtenerOptica, PEDIR_CITA } from "@/lib/optica";
-
-const claseVerde =
-  "inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-whatsapp px-6 font-semibold text-noche transition-colors hover:bg-[#1fbd5a]";
+import { obtenerOptica } from "@/lib/optica";
+import { enlaceWhatsapp, PEDIR_CITA } from "@/lib/whatsapp";
+import { claseVerde } from "./estilos";
 
 type Props = { mensaje?: string; className?: string; children: ReactNode };
 

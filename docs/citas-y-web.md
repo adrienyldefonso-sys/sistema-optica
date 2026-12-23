@@ -11,7 +11,7 @@ Cubre RF-46, RF-47, RF-48 y RNF-15.
 
 ## Citas por WhatsApp
 
-- La web no toma reservas. Sus botones abren el chat de la óptica con el mensaje ya escrito (`PEDIR_CITA`, en `lib/optica.ts`), y quien atiende anota la cita en la Agenda.
+- La web no toma reservas. Sus botones abren el chat de la óptica con el mensaje ya escrito (`PEDIR_CITA`, en `lib/whatsapp.ts`), y quien atiende anota la cita en la Agenda.
 - El número se escribe en Página web → WhatsApp. Sin número, los botones llevan a `/citas`, que muestra el teléfono o invita a ir a la tienda.
 - `/reservar`, la dirección anterior, redirige a `/citas`.
 - El estado `SOLICITADA` y el origen `WEB` quedan solo para las citas que se pidieron en línea antes de este cambio.
@@ -35,6 +35,9 @@ Si el paciente es menor, se escribe a su apoderado. Cada aviso se genera una sol
 - Páginas: `/`, `/catalogo`, `/guias` y sus guías, `/citas`, `/pedido` y `/privacidad`. Las rutas públicas están en `PUBLICAS`, en `proxy.ts`.
 - El teléfono, WhatsApp, horario, mapa y redes se escriben en Página web; lo que falta no se publica. La dirección sale de Sedes.
 - El catálogo muestra las calidades activas y las monturas con stock. Los precios están ocultos hasta activarlos en Página web. Nunca muestra costos ni cantidades.
+- Las lunas que se fabrican en la óptica salen de Inventario. Las que se hacen a pedido (resina blanca, bifocal, multifocal y alto índice) son texto fijo, en `(publica)/lunas-a-pedido.tsx`.
+- Las marcas de monturas se escriben en Página web, una por línea.
+- El probador (`simulador.tsx`) es una ilustración: superpone `lectura.webp`, nítida, sobre `lectura-desenfocada.webp`, según la zona que enfoca cada luna. Las dos deben tener el mismo encuadre.
 - La consulta de un pedido muestra solo estado y fechas. Admite 10 por minuto y visitante.
 - La API cree la dirección del visitante que le pasa el servidor web (`x-visitante`). Por eso no debe quedar expuesta a internet, y el proxy con HTTPS debe escribir `X-Forwarded-For`.
 - Las imágenes de `(publica)/imagenes` son ilustraciones 3D propias, no fotos de la tienda ni de productos en venta. Se cambian reemplazando el archivo. En la portada, los lentes muestran `sala.webp` sobre `sala-desenfocada.webp`: las dos deben tener el mismo encuadre, y las filas del cartel están en `medir`, en `globals.css`.

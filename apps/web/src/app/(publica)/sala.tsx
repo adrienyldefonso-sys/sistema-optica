@@ -5,13 +5,10 @@ import { useState } from "react";
 import marco from "./imagenes/marco.webp";
 import desenfocada from "./imagenes/sala-desenfocada.webp";
 import sala from "./imagenes/sala.webp";
+import { LUNA, LUNAS, pct } from "./marco";
 
 /** Lugar de cada pieza, en fracciones del ancho (y del alto) de su contenedor. */
 const MARCO = { izquierda: 0.472, arriba: 0.0803, ancho: 0.35 };
-const LUNA = { ancho: 0.374, alto: 0.624, arriba: 0.185 };
-const LUNAS = [0.0795, 0.5465];
-
-const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const ALTO_MARCO = MARCO.ancho * (marco.height / marco.width);
 
 /** La imagen nítida, corrida para que coincida con el fondo que tapa la luna. */

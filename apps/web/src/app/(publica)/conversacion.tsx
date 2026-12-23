@@ -1,4 +1,4 @@
-import { PEDIR_CITA } from "@/lib/optica";
+import { PEDIR_CITA } from "@/lib/whatsapp";
 
 const MENSAJES = [
   { mio: true, texto: PEDIR_CITA },

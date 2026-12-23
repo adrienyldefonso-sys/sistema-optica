@@ -113,6 +113,7 @@ export type ConfiguracionWeb = {
   instagram: string | null;
   tiktok: string | null;
   mapa: string | null;
+  marcas: string[];
   duracionCita: number;
   mostrarPrecios: boolean;
 };

@@ -1041,6 +1041,7 @@ model ConfiguracionWeb {
   instagram      String?
   tiktok         String?
   mapa           String?
+  marcas         String[] @default(["Angelina Bondone", "Carlos Rossi", "Carmen Alfaro", "Fioralba"])
   duracionCita   Int     @default(30) // minutos
   mostrarPrecios Boolean @default(false)
 }
