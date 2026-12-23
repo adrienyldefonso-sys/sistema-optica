@@ -4,7 +4,10 @@ import { Logo } from "@/componentes/logo";
 import { Aviso } from "@/componentes/ui";
 import { FormularioLogin } from "./formulario-login";
 
-export const metadata: Metadata = { title: "Iniciar sesión · AresVision" };
+export const metadata: Metadata = {
+  title: "Iniciar sesión · AresVision",
+  manifest: "/sistema.webmanifest",
+};
 
 export default function Login({ searchParams }: PageProps<"/login">) {
   return (

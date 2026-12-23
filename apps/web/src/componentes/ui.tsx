@@ -148,7 +148,7 @@ export function Tabla({ columnas, children }: { columnas: string[]; children: Re
   return (
     <div className="overflow-x-auto rounded-lg border border-linea bg-white">
       <table className="w-full text-left">
-        <thead className="border-b border-linea text-sm text-tenue">
+        <thead className="border-b border-linea bg-marca-suave/60 text-sm text-marca-fuerte">
           <tr>
             {columnas.map((columna) => (
               <th key={columna} className="px-4 py-3 font-medium">

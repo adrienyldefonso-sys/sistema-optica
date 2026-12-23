@@ -34,6 +34,12 @@ export class InventarioController {
   }
 
   @Permiso('inventario', 'ver')
+  @Get('resumen')
+  resumen(@CurrentUser() usuario: UsuarioSesion) {
+    return this.inventario.resumen(usuario);
+  }
+
+  @Permiso('inventario', 'ver')
   @Get('disponibilidad')
   disponibilidad(
     @CurrentUser() usuario: UsuarioSesion,

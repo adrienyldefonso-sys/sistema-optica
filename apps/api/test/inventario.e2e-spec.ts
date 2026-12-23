@@ -250,6 +250,33 @@ describe('Inventario de lunas (e2e)', () => {
       ['-1.5', 0],
       ['-1.25', 2],
     ]);
+
+    // El resumen cuenta lo mismo, y lo ve también el vendedor.
+    const vendedor = await sesionDe(app, 'VENDEDOR');
+    const resumen = await vendedor.http
+      .get('/api/inventario/resumen')
+      .expect(200);
+    const deCalidad = (calidadId: string) =>
+      resumen.body.filter(
+        (r: { calidadId: string }) => r.calidadId === calidadId,
+      );
+    expect(deCalidad(producto.calidadId)).toEqual([
+      expect.objectContaining({
+        tipoVision: 'MONOFOCAL',
+        unidades: 5,
+        agotadas: 1,
+        porReponer: 2,
+      }),
+    ]);
+    expect(JSON.stringify(resumen.body)).not.toMatch(/costo|valor/i);
+  });
+
+  it('el resumen incluye una calidad que aún no tiene lunas', async () => {
+    const { calidadId } = await nuevaCalidad();
+    const { body } = await admin.get('/api/inventario/resumen').expect(200);
+    expect(
+      body.find((r: { calidadId: string }) => r.calidadId === calidadId),
+    ).toMatchObject({ unidades: 0, agotadas: 0, porReponer: 0 });
   });
 
   it('el vendedor consulta si hay lunas para la receta, sin ver costos ni registrar', async () => {

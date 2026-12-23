@@ -55,13 +55,16 @@ jobs:
     timeout-minutes: 15
     env:
       COMPOSE_FILE: docker-compose.yml:docker-compose.app.yml
-      POSTGRES_PASSWORD: solo-ci
-      JWT_SECRET: solo-ci-0123456789-0123456789-0123456789
-      ADMIN_EMAIL: admin@ci.pe
-      ADMIN_PASSWORD: clave-solo-ci
     steps:
       - uses: actions/checkout@v6
-      - run: docker compose up --build --detach --wait --wait-timeout 180 db api web
+      - name: Instalar en una PC (sin dominio)
+        run: printf '%s\n' '' admin@ci.pe clave-solo-ci | ./scripts/instalar.sh
+      - name: Actualizar conserva la configuración y hace antes una copia
+        run: |
+          cp .env antes.env
+          ./scripts/instalar.sh
+          cmp .env antes.env
+          test "$(ls respaldos/*.dump | wc -l)" -ge 2
       - name: La web responde y la API acepta al administrador
         run: |
           curl --fail --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://localhost:3000/login
@@ -71,5 +74,10 @@ jobs:
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ email: "admin@ci.pe", password: "clave-solo-ci" }),
             }).then((r) => { console.log(r.status); process.exit(r.ok ? 0 : 1); })'
+      - name: Se hace una copia de seguridad y se puede restaurar
+        run: |
+          docker compose run --rm respaldo ahora
+          docker compose run --rm --entrypoint sh respaldo -c \
+            'sh /scripts/restaurar.sh "$(ls /respaldos/*.dump | tail -n 1)" prueba_ci'
       - if: failure()
         run: docker compose logs

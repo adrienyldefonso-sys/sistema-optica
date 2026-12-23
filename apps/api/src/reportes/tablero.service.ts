@@ -30,7 +30,7 @@ export class TableroService {
     const { sedeId } = usuario;
     const si = <T>(modulo: Modulo, seccion: () => Promise<T>) =>
       tienePermiso(usuario.rol, modulo, 'ver') ? seccion() : null;
-    const [ventas, misVentas, caja, ordenes, stock, compras] =
+    const [ventas, misVentas, caja, ordenes, stock, compras, citas] =
       await Promise.all([
         si('reportes', () => this.ventas(sedeId, hoy)),
         // Quien vende sin ver los reportes ve lo suyo.
@@ -49,6 +49,7 @@ export class TableroService {
         si('ordenes', () => this.ordenes(sedeId, hoy)),
         si('inventario', () => this.stock(sedeId)),
         si('compras', () => this.compras(sedeId, hoy)),
+        si('agenda', () => this.citas(usuario, hoy)),
       ]);
     return {
       hoy,
@@ -59,6 +60,7 @@ export class TableroService {
       ordenes,
       stock,
       compras,
+      citas,
     };
   }
 
@@ -159,6 +161,31 @@ export class TableroService {
       }),
     ]);
     return { lunas: criticas, articulos, primeras };
+  }
+
+  /** Las citas de hoy. El optometrista ve las suyas; los demás, las de la sede. */
+  private citas({ id, rol, sedeId }: UsuarioSesion, hoy: string) {
+    return this.prisma.cita.findMany({
+      where: {
+        sedeId,
+        optometristaId: rol === 'OPTOMETRISTA' ? id : undefined,
+        estado: { not: 'CANCELADA' },
+        inicio: {
+          gte: instanteEnLima(hoy),
+          lt: instanteEnLima(sumarDias(hoy, 1)),
+        },
+      },
+      select: {
+        id: true,
+        inicio: true,
+        nombre: true,
+        motivo: true,
+        estado: true,
+        pacienteId: true,
+        optometrista: { select: { nombre: true } },
+      },
+      orderBy: { inicio: 'asc' },
+    });
   }
 
   private async compras(sedeId: string, hoy: string) {

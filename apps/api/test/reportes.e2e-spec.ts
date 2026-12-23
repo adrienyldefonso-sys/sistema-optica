@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
-import { hoyEnLima } from '../src/comun/fechas.js';
+import { hoyEnLima, instanteEnLima } from '../src/comun/fechas.js';
+import type { EstadoCita } from '../src/generated/prisma/enums.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { crearApp, sesionDe } from './utilidades.js';
 import { crearVenta, devolver } from './ventas-de-prueba.js';
@@ -292,5 +293,52 @@ describe('Reportes y tablero (e2e)', () => {
       stock: { lunas: expect.any(Number) },
     });
     await vendedor.http.get('/api/reportes/ventas').expect(403);
+  });
+
+  it('el tablero trae las citas de hoy: al optometrista, solo las suyas', async () => {
+    const uno = await sesionDe(app, 'OPTOMETRISTA');
+    const otro = await sesionDe(app, 'OPTOMETRISTA');
+    for (const { usuario } of [uno, otro]) {
+      await admin.http
+        .patch(`/api/usuarios/${usuario.id}`)
+        .send({ sedeId })
+        .expect(200);
+    }
+    const alMediodia = instanteEnLima(hoyEnLima(), 12 * 60);
+    const cita = (
+      optometristaId: string,
+      nombre: string,
+      cambios: { estado?: EstadoCita; inicio?: Date; fin?: Date } = {},
+    ) => ({
+      sedeId,
+      optometristaId,
+      nombre,
+      telefono: '999000111',
+      // Una confirmada generaría un recordatorio en las otras pruebas.
+      estado: 'ATENDIDA' as EstadoCita,
+      inicio: alMediodia,
+      fin: new Date(alMediodia.getTime() + 30 * 60_000),
+      ...cambios,
+    });
+    const DIA = 24 * 60 * 60_000;
+    await prisma.transaccionSistema((tx) =>
+      tx.cita.createMany({
+        data: [
+          cita(uno.usuario.id, 'Suya'),
+          cita(uno.usuario.id, 'Cancelada', { estado: 'CANCELADA' }),
+          cita(uno.usuario.id, 'De mañana', {
+            inicio: new Date(alMediodia.getTime() + DIA),
+            fin: new Date(alMediodia.getTime() + DIA + 30 * 60_000),
+          }),
+          cita(otro.usuario.id, 'Ajena'),
+        ],
+      }),
+    );
+    const nombres = async ({ http }: Sesion) =>
+      (await http.get('/api/tablero').expect(200)).body.citas
+        .map((c: { nombre: string }) => c.nombre)
+        .sort();
+    expect(await nombres(uno)).toEqual(['Suya']);
+    expect(await nombres(vendedor)).toEqual(['Ajena', 'Suya']);
   });
 });

@@ -38,8 +38,26 @@ No hay rol de taller: el vendedor también lleva las órdenes de trabajo. Consul
 
 - El navegador nunca llama a la API: lo hacen las páginas y acciones del servidor con `api()` de `src/lib/api.ts`. Los tokens viven en cookies que JavaScript no puede leer.
 - Cada página empieza con `await exigirPermiso('ventas')`.
-- Al construir un módulo, ponle su `ruta` en `src/lib/modulos.ts` para que aparezca en el menú.
+- Al construir un módulo, agrégalo a su área en `src/lib/modulos.ts` para que aparezca en el menú.
+- Los atajos de teclado (F2, F3…) están en `src/lib/atajos.ts`. Una tecla hace lo mismo para todos los roles.
 - `proxy.ts` pide sesión en todas las rutas salvo las de `PUBLICAS`.
+
+## Atajos de teclado
+
+| Tecla | Qué hace | Quién la tiene |
+|---|---|---|
+| F1 | Lista de atajos | todos |
+| F2 | Nueva venta | vendedor, administrador |
+| F3 | Buscar paciente | todos |
+| F4 | ¿Hay lunas? | todos |
+| F6 | Nuevo paciente | todos |
+| F7 | Agenda de hoy | todos |
+| F8 | Caja | vendedor, administrador |
+| F9 | Órdenes de trabajo | todos |
+| F10 | Ingreso de lunas | optometrista, administrador |
+| Ctrl + S | Guarda el formulario donde está el cursor | todos |
+
+Si hay algo escrito sin guardar, preguntan antes de salir. F5, F11 y F12 quedan para el navegador. Un editor que no es un `<form>` marca su contenedor con `data-sin-guardar` y su botón con `data-guardar`.
 
 ## Sesión
 

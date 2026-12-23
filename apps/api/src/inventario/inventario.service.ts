@@ -51,6 +51,34 @@ export class InventarioService {
   }
 
   /**
+   * Cuánto hay de cada calidad y tipo. Una calidad activa sin stock también
+   * sale, con cero en monofocal.
+   */
+  resumen({ sedeId }: UsuarioSesion) {
+    return this.prisma.$queryRaw<
+      {
+        calidadId: string;
+        calidad: string;
+        tipoVision: TipoVision;
+        unidades: number;
+        agotadas: number;
+        porReponer: number;
+      }[]
+    >`
+      SELECT c."id" AS "calidadId", c."nombre" AS "calidad",
+        coalesce(v."tipoVision", 'MONOFOCAL') AS "tipoVision",
+        coalesce(sum(v."stockActual"), 0)::int AS "unidades",
+        (count(*) FILTER (WHERE v."stockActual" = 0))::int AS "agotadas",
+        (count(*) FILTER (WHERE v."stockMinimo" > 0
+          AND v."stockActual" <= v."stockMinimo"))::int AS "porReponer"
+      FROM "CalidadLuna" c
+      LEFT JOIN "LunaVariante" v ON v."calidadId" = c."id" AND v."sedeId" = ${sedeId}
+      WHERE c."activa"
+      GROUP BY c."id", v."tipoVision"
+      ORDER BY c."nombre", v."tipoVision"`;
+  }
+
+  /**
    * Para prometer una fecha: por cada calidad, si las dos lunas de la receta
    * están en stock o hay que pedirlas al laboratorio (RF-21).
    */

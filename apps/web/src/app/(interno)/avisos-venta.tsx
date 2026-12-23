@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Icono } from "@/componentes/iconos";
 import { textoAviso, type Aviso, type Pendientes } from "@/lib/avisos";
 
 const RUTA = "/inventario/avisos";
@@ -54,11 +56,12 @@ export function AvisosVenta({ inicial }: { inicial: Pendientes }) {
       <Link
         href={RUTA}
         aria-current={activo ? "page" : undefined}
-        className={`flex min-h-11 items-center justify-between gap-3 rounded-md px-3 transition-colors ${
-          activo ? "bg-white font-medium text-marca" : "text-white hover:bg-marca-fuerte"
+        className={`flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors ${
+          activo ? "bg-white font-medium text-marca" : "text-white hover:bg-white/10"
         }`}
       >
-        Lunas vendidas
+        <Icono nombre="lunas" />
+        <span className="flex-1">Lunas vendidas</span>
         {nuevos > 0 && (
           <span className="min-w-6 rounded-full bg-alerta-suave px-2 py-0.5 text-center text-sm font-semibold text-alerta">
             {nuevos}
@@ -66,11 +69,15 @@ export function AvisosVenta({ inicial }: { inicial: Pendientes }) {
           </span>
         )}
       </Link>
-      <div role="status" className="fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:w-96">
-        {ultimo && ultimo.id !== cerrado && (
-          <Emergente aviso={ultimo} cerrar={() => setCerrado(ultimo.id)} />
+      {/* Fuera del menú, que en el celular está cerrado. */}
+      {ultimo &&
+        ultimo.id !== cerrado &&
+        createPortal(
+          <div role="alert" className="fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:w-96">
+            <Emergente aviso={ultimo} cerrar={() => setCerrado(ultimo.id)} />
+          </div>,
+          document.body,
         )}
-      </div>
     </>
   );
 }

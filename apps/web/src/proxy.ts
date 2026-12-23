@@ -16,6 +16,7 @@ const PUBLICAS = [
   "/guias",
   "/pedido",
   "/privacidad",
+  "/sistema.webmanifest",
   "/sitemap.xml",
   "/robots.txt",
   "/opengraph-image.jpg",

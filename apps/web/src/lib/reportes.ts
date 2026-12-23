@@ -1,3 +1,4 @@
+import type { EstadoCita } from "./agenda";
 import type { TipoVision } from "./lunas";
 
 export const METODOS_PAGO = {
@@ -116,6 +117,18 @@ export type Tablero = {
     }[];
   } | null;
   compras: { porLlegar: number; atrasadas: number } | null;
+  /** Las de hoy; al optometrista le llegan solo las suyas. */
+  citas:
+    | {
+        id: string;
+        inicio: string;
+        nombre: string;
+        motivo: string | null;
+        estado: EstadoCita;
+        pacienteId: string | null;
+        optometrista: { nombre: string };
+      }[]
+    | null;
 };
 
 export const ESTADOS_ORDEN = {

@@ -25,6 +25,30 @@ services:
     depends_on:
       migrar: { condition: service_completed_successfully }
 
+  # Copia de seguridad diaria en ./respaldos (RNF-09): docs/copias-de-seguridad.md
+  respaldo:
+    image: postgres:18
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/respaldo.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: aresvision
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: aresvision
+      RESPALDO_HORA: ${RESPALDO_HORA:-02}
+      RESPALDO_DIAS: ${RESPALDO_DIAS:-30}
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./respaldos:/respaldos
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    healthcheck:
+      # «unhealthy» si la última copia tiene más de 26 horas.
+      test: ["CMD-SHELL", "find /respaldos -name 'aresvision-*.dump' -mmin -1560 | grep -q ."]
+      interval: 5m
+      start_period: 1m
+      start_interval: 5s
+
   web:
     build:
       context: .

@@ -1,0 +1,6 @@
+{$DOMINIO} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	# Caddy reemplaza X-Forwarded-For con la dirección real del visitante.
+	reverse_proxy web:3000
+}
