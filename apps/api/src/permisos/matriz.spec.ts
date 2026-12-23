@@ -21,6 +21,15 @@ describe('matriz de permisos', () => {
     }
   });
 
+  it('el administrador y el optometrista gestionan el stock de lunas; el vendedor solo lo ve', () => {
+    const roles = Object.values(Rol);
+    expect(
+      roles.filter((rol) => tienePermiso(rol, 'lunas', 'gestionar')),
+    ).toEqual(['ADMINISTRADOR', 'OPTOMETRISTA']);
+    expect(tienePermiso('VENDEDOR', 'lunas', 'ver')).toBe(false);
+    expect(tienePermiso('VENDEDOR', 'inventario', 'ver')).toBe(true);
+  });
+
   it('gestionar incluye ver, pero ver no incluye gestionar', () => {
     expect(tienePermiso('OPTOMETRISTA', 'pacientes', 'ver')).toBe(true);
     expect(tienePermiso('OPTOMETRISTA', 'inventario', 'ver')).toBe(true);

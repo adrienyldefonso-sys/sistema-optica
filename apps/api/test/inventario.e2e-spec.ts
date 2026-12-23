@@ -250,6 +250,33 @@ describe('Inventario de lunas (e2e)', () => {
       ['-1.5', 0],
       ['-1.25', 2],
     ]);
+
+    // El resumen cuenta lo mismo, y lo ve también el vendedor.
+    const vendedor = await sesionDe(app, 'VENDEDOR');
+    const resumen = await vendedor.http
+      .get('/api/inventario/resumen')
+      .expect(200);
+    const deCalidad = (calidadId: string) =>
+      resumen.body.filter(
+        (r: { calidadId: string }) => r.calidadId === calidadId,
+      );
+    expect(deCalidad(producto.calidadId)).toEqual([
+      expect.objectContaining({
+        tipoVision: 'MONOFOCAL',
+        unidades: 5,
+        agotadas: 1,
+        porReponer: 2,
+      }),
+    ]);
+    expect(JSON.stringify(resumen.body)).not.toMatch(/costo|valor/i);
+  });
+
+  it('el resumen incluye una calidad que aún no tiene lunas', async () => {
+    const { calidadId } = await nuevaCalidad();
+    const { body } = await admin.get('/api/inventario/resumen').expect(200);
+    expect(
+      body.find((r: { calidadId: string }) => r.calidadId === calidadId),
+    ).toMatchObject({ unidades: 0, agotadas: 0, porReponer: 0 });
   });
 
   it('el vendedor consulta si hay lunas para la receta, sin ver costos ni registrar', async () => {
@@ -292,6 +319,64 @@ describe('Inventario de lunas (e2e)', () => {
     await http.get('/api/inventario/conteos').expect(403);
     await http.post('/api/inventario/ingresos').send({}).expect(403);
     await http.post(`/api/inventario/lunas/${id}/salidas`).send({}).expect(403);
+  });
+
+  it('el optometrista agrega y cuenta lunas propias, sin ver costos ni registrar salidas', async () => {
+    const producto = await nuevaCalidad();
+    await ingresar(producto, linea(-1, 0, 2, 12)).expect(201);
+    const { http } = await sesionDe(app, 'OPTOMETRISTA');
+    const agregar = (datos: object) =>
+      http.post('/api/inventario/ingresos').send({ ...producto, ...datos });
+    const sinCosto = [{ esfera: -1, cilindro: 0, cantidad: 3 }];
+
+    await agregar({ fabricacionPropia: true, lineas: sinCosto }).expect(201);
+    const [luna] = await lunas(producto);
+    expect(luna.stockActual).toBe(5);
+    const { body: kardex } = await admin
+      .get('/api/inventario/movimientos')
+      .query({ lunaVarianteId: luna.id })
+      .expect(200);
+    // Sin costo propio entra al promedio, que no cambia.
+    expect(kardex.registros[0]).toMatchObject({
+      motivo: 'Fabricación propia',
+      costoUnitario: '12',
+      saldo: 5,
+    });
+
+    await agregar({ lineas: [linea(-1, 0, 1)] }).expect(403);
+    await agregar({
+      proveedorId,
+      documento: 'F001-9',
+      lineas: [linea(-1, 0, 1)],
+    }).expect(403);
+    const { body: detalle } = await http
+      .get(`/api/inventario/lunas/${luna.id}`)
+      .expect(200);
+    expect(detalle).not.toHaveProperty('costoPromedio');
+    await http
+      .post(`/api/inventario/lunas/${luna.id}/salidas`)
+      .send({ tipo: 'ROTURA', cantidad: 1, motivo: 'Se rompió' })
+      .expect(403);
+    await http.get('/api/inventario/valorizacion').expect(403);
+    await http.post('/api/inventario/calidades').send({}).expect(403);
+
+    const { body: conteo } = await http
+      .post('/api/inventario/conteos')
+      .send(producto)
+      .expect(201);
+    await http
+      .put(`/api/inventario/conteos/${conteo.id}/lineas`)
+      .send({ lineas: [{ esfera: -1, cilindro: 0, contado: 4 }] })
+      .expect(200);
+    await http.post(`/api/inventario/conteos/${conteo.id}/aplicar`).expect(201);
+    expect((await lunas(producto))[0].stockActual).toBe(4);
+  });
+
+  it('una compra a proveedor sigue pidiendo su costo', async () => {
+    const producto = await nuevaCalidad();
+    await ingresar(producto, { esfera: 0, cilindro: 0, cantidad: 1 }).expect(
+      400,
+    );
   });
 
   it('cada sede ve solo su stock', async () => {

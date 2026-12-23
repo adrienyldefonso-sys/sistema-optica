@@ -126,8 +126,19 @@ export function FormularioVenta({
     });
   }
 
+  const conCambios =
+    calidadId !== inicial.calidadId ||
+    articulos !== inicial.articulos ||
+    elegidos !== inicial.servicios ||
+    descuento !== inicial.descuento ||
+    monturaPropia !== inicial.monturaPropia ||
+    observaciones !== inicial.observaciones;
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+    <div
+      data-sin-guardar={conCambios && !guardando ? "" : undefined}
+      className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]"
+    >
       <div className="flex min-w-0 flex-col gap-6">
         {opciones && (
           <Panel titulo="Lunas">
@@ -296,7 +307,7 @@ export function FormularioVenta({
               onChange={(e) => setObservaciones(e.target.value)}
             />
             {error && <Aviso tipo="error">{error}</Aviso>}
-            <Boton type="button" onClick={enviar} disabled={guardando || cargando}>
+            <Boton type="button" data-guardar onClick={enviar} disabled={guardando || cargando}>
               {guardando ? "Un momento…" : "Guardar y continuar"}
             </Boton>
             <p className="text-sm text-tenue">

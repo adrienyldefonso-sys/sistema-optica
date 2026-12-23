@@ -45,6 +45,16 @@ export type LunaStock = Medida & {
   stockMinimo: number;
 };
 
+/** Cuánto hay de una calidad y tipo, sumando todas sus medidas. */
+export type ResumenLunas = {
+  calidadId: string;
+  calidad: string;
+  tipoVision: TipoVision;
+  unidades: number;
+  agotadas: number;
+  porReponer: number;
+};
+
 export type Movimiento = {
   id: string;
   fecha: string;

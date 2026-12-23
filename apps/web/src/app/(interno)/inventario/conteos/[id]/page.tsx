@@ -12,7 +12,7 @@ export default async function DetalleConteo({
   params,
 }: PageProps<"/inventario/conteos/[id]">) {
   const { id } = await params;
-  await exigirPermiso("inventario", "gestionar");
+  await exigirPermiso("lunas", "gestionar");
   const conteo = await api<ConteoDetalle>(
     `/inventario/conteos/${encodeURIComponent(id)}`,
   ).catch((error: unknown): never => {

@@ -64,14 +64,16 @@ export default async function DetalleLuna({
         )}
       </dl>
 
-      {gestiona && (
+      {puede(usuario, "lunas", "gestionar") && (
         <div className="mb-6 grid items-start gap-6 lg:grid-cols-2">
-          <Panel titulo="Registrar salida">
-            <FormularioSalida
-              accion={registrarSalida.bind(null, luna.id)}
-              stock={luna.stockActual}
-            />
-          </Panel>
+          {gestiona && (
+            <Panel titulo="Registrar salida">
+              <FormularioSalida
+                accion={registrarSalida.bind(null, luna.id)}
+                stock={luna.stockActual}
+              />
+            </Panel>
+          )}
           <Panel titulo="Stock mínimo">
             <Formulario
               accion={fijarMinimoDeLuna.bind(null, {

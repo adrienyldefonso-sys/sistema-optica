@@ -1,0 +1,21 @@
+# Se suma a los otros dos en un servidor con dominio propio. Caddy obtiene y renueva
+# solo el certificado HTTPS (RNF-03). Pasos: docs/instalacion.md
+services:
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  caddy_datos:
+  caddy_config:

@@ -19,8 +19,22 @@ La base de datos rechaza un stock negativo y cualquier transacción que deje un 
 | | Administrador | Optometrista | Vendedor |
 |---|---|---|---|
 | Ver stock, disponibilidad, alertas y kardex | sí | sí | sí |
-| Ver costos y valorización | sí | | |
-| Registrar ingresos, salidas, mínimos, conteos y calidades | sí | | |
+| Agregar lunas propias, contar, fijar mínimos | sí | sí | |
+| Recibir avisos de lunas vendidas | sí | sí | |
+| Registrar compras, lunas rotas y otras salidas | sí | | |
+| Calidades, costos y valorización | sí | | |
+
+El optometrista tiene el permiso `lunas`; lo que solo hace el administrador pide `inventario` en `gestionar`.
+
+## Ingresos
+
+Una luna entra por **fabricación propia**, como **inventario inicial** o por **compra** a un proveedor. La compra lleva documento y costo; en las otras el costo es opcional y, si falta, la luna entra al costo promedio vigente.
+
+## Avisos de lunas vendidas
+
+Cada venta con lunas, y cada reposición por garantía, aparece en Inventario → Lunas vendidas con las medidas, si fue un par o una sola, y cuántas quedan. El menú muestra cuántas faltan ver y avisa en pantalla en menos de 30 segundos. Cada persona marca las suyas.
+
+Los avisos se leen de las órdenes de trabajo, sin tabla aparte; `Usuario.avisosVistosHasta` guarda hasta cuándo vio cada quien. La consulta periódica se detiene a los 10 minutos sin usar el equipo, para que la sesión venza como siempre.
 
 ## Inventario físico
 

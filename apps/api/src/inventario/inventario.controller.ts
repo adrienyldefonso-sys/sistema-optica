@@ -34,6 +34,12 @@ export class InventarioController {
   }
 
   @Permiso('inventario', 'ver')
+  @Get('resumen')
+  resumen(@CurrentUser() usuario: UsuarioSesion) {
+    return this.inventario.resumen(usuario);
+  }
+
+  @Permiso('inventario', 'ver')
   @Get('disponibilidad')
   disponibilidad(
     @CurrentUser() usuario: UsuarioSesion,
@@ -72,7 +78,7 @@ export class InventarioController {
     return this.inventario.valorizacion(usuario);
   }
 
-  @Permiso('inventario', 'gestionar')
+  @Permiso('lunas', 'gestionar')
   @Post('ingresos')
   ingresar(
     @CurrentUser() usuario: UsuarioSesion,
@@ -91,7 +97,7 @@ export class InventarioController {
     return this.inventario.retirar(usuario, id, datos);
   }
 
-  @Permiso('inventario', 'gestionar')
+  @Permiso('lunas', 'gestionar')
   @Post('minimos')
   fijarMinimos(
     @CurrentUser() usuario: UsuarioSesion,

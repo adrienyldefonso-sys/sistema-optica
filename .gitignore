@@ -10,3 +10,5 @@ coverage/
 .DS_Store
 apps/api/src/generated/
 apps/web/next-env.d.ts
+# Copias de seguridad: tienen datos de pacientes.
+respaldos/

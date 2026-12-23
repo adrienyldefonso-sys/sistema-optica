@@ -6,7 +6,8 @@ export const MODULOS = [
   'auditoria',
   'pacientes', // datos personales y de contacto
   'clinica', // consultas, historial y recetas
-  'inventario',
+  'inventario', // todo el inventario: salidas, artículos, calidades, precios y costos
+  'lunas', // stock de lunas: ingresos, conteos, mínimos y avisos de venta
   'ventas',
   'caja',
   'ordenes',
@@ -35,6 +36,7 @@ export const PERMISOS: Record<Rol, Permisos> = {
     pacientes: 'gestionar',
     clinica: 'gestionar',
     inventario: 'ver',
+    lunas: 'gestionar',
     ordenes: 'ver',
     agenda: 'gestionar',
     recordatorios: 'ver',

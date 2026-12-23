@@ -30,14 +30,15 @@ export async function registrarIngreso(
   if (lineas.length === 0) {
     return { error: "Escribe la cantidad de al menos una medida.", valores };
   }
-  const inicial = campos.proveedorId === "inicial";
+  const sinProveedor = ["propia", "inicial"].includes(campos.proveedorId);
   let registrado: { medidas: number; unidades: number };
   try {
     registrado = await api("/inventario/ingresos", {
       method: "POST",
       body: {
         ...producto,
-        proveedorId: inicial ? null : campos.proveedorId,
+        proveedorId: sinProveedor ? null : campos.proveedorId,
+        fabricacionPropia: campos.proveedorId === "propia",
         documento: campos.documento || null,
         lineas,
       },
@@ -124,6 +125,18 @@ export async function fijarMinimoDeLuna(
   }
   refrescar();
   return { exito: "Mínimo guardado." };
+}
+
+/** `hasta`: la fecha del aviso más nuevo que se mostró; uno que entre después sigue sin ver. */
+export async function marcarAvisosVistos(hasta: string): Promise<Estado> {
+  try {
+    await api("/inventario/avisos/vistos", { method: "POST", body: { hasta } });
+  } catch (error) {
+    return estadoDeError(error);
+  }
+  // El contador está en el menú, fuera de /inventario.
+  revalidatePath("/", "layout");
+  return {};
 }
 
 export async function abrirConteo(_: Estado, datos: FormData): Promise<Estado> {
